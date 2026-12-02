@@ -1,151 +1,138 @@
-# Swasthik --- Detailed Project Folder Structure
+# Swasthik — Detailed Project Folder Structure
 
-**Project title:** Swasthik: AI-Assisted Patient Case-Taking and Secure
-Medical History Management System for Government Hospital OPDs in India
+**Project:** Swasthik: AI-Powered Patient Case-Taking and Secure History Sharing System for Government Hospital OPDs in India  
+**Architecture:** React + Vite + TypeScript frontend, Django REST Framework backend, PostgreSQL database, separate AI/ML processing module, and DevOps-managed deployment.
 
-> **Status note:** This is a proposed, implementation-ready monorepo
-> structure based on the Swasthik research paper and its planned
-> technology stack. It is not a claim that every folder or module
-> already exists or has been implemented. The paper places the project
-> at TRL 2: the deterministic control logic has a reference
-> implementation, while the frontend, database deployment, AI services,
-> speech integration, OCR integration, and production infrastructure
-> remain proposed.
+> **Status:** Proposed implementation structure. It does not imply that every component is already implemented. The research work is currently at TRL 2: deterministic control logic has a reference implementation, while the full frontend, database deployment, AI integrations and production infrastructure remain planned.
 
-## 1. Recommended top-level structure
+## 1. Top-level structure
 
-``` text
+```text
 swasthik/
 │
-├── apps/
-│   └── web/                         # React/Next.js + TypeScript frontend
+├── frontend/
+│   └── web/                         # React + Vite + TypeScript
 │
 ├── backend/
-│   └── api/                         # Python + FastAPI backend
+│   └── swasthik/                    # Django + Django REST Framework
 │
 ├── services/
-│   └── ai-processing/               # Proposed AI, speech and document pipeline
+│   ├── ai-processing/               # Speech, OCR, NLP and LLM pipeline
+│   └── data-processing/             # Cleaning, normalisation and timeline logic
 │
 ├── shared/
-│   ├── contracts/                   # Shared API schemas and data contracts
-│   └── clinical-schema/             # Common medical-history domain definitions
+│   ├── api-contracts/               # API request/response examples and schemas
+│   └── clinical-schema/             # Shared medical-history definitions
 │
 ├── infrastructure/
-│   ├── docker/                      # Container configuration
-│   ├── database/                    # Database setup and migrations support
-│   ├── monitoring/                  # Proposed health checks and monitoring
-│   └── deployment/                  # Deployment configuration
+│   ├── docker/                      # Dockerfiles and Compose configuration
+│   ├── jenkins/                     # Jenkins pipeline
+│   ├── terraform/                   # Cloud infrastructure as code
+│   ├── ansible/                     # Server configuration and deployment
+│   ├── nginx/                       # Reverse proxy and TLS configuration
+│   ├── nagios/                      # Host/service monitoring configuration
+│   ├── database/                    # Database initialisation and backup scripts
+│   └── storage/                     # Object-storage configuration
 │
 ├── docs/
-│   ├── architecture/                # Architecture diagrams and design notes
-│   ├── api/                         # API documentation and examples
-│   ├── research/                    # Research paper and dissertation material
-│   ├── security/                    # Threat model and security design
-│   └── user-guides/                 # Patient, doctor and admin guides
+│   ├── architecture/
+│   ├── api/
+│   ├── research/
+│   ├── security/
+│   ├── devops/
+│   └── user-guides/
 │
 ├── tests/
-│   ├── integration/                 # Cross-module tests
-│   ├── end-to-end/                  # Complete user-flow tests
-│   ├── security/                    # Access-control and security tests
-│   └── test-data/                   # Synthetic test data only
+│   ├── integration/
+│   ├── end-to-end/
+│   ├── security/
+│   └── test-data/                   # Synthetic data only
 │
 ├── scripts/                         # Development and maintenance scripts
 │
-├── .github/
-│   └── workflows/                   # CI workflows
-│
-├── .env.example                     # Names of required environment variables
+├── .env.example
 ├── .gitignore
 ├── .dockerignore
-├── docker-compose.yml               # Local development orchestration
-├── Makefile                         # Common development commands
+├── docker-compose.yml
+├── Jenkinsfile                      # Root pipeline entry point (if preferred)
+├── Makefile
 ├── README.md
 └── LICENSE
 ```
 
-## 2. Frontend --- `apps/web/`
+## 2. Frontend — `frontend/web/`
 
-The frontend provides the patient-facing experience and the doctor/admin
-interfaces. A single React or Next.js application can use role-based
-routing and layouts, avoiding unnecessary duplication.
+**Stack:** React, Vite, TypeScript, Tailwind CSS, React Router, Axios and TanStack Query.
 
-``` text
-apps/web/
+```text
+frontend/web/
 │
 ├── public/
 │   ├── images/
 │   ├── icons/
 │   └── locales/
 │       ├── en/
-│       │   └── common.json           # English UI strings
 │       └── hi/
-│           └── common.json           # Hindi UI strings
 │
 ├── src/
+│   ├── main.tsx
+│   ├── App.tsx
+│   ├── routes/
+│   │   ├── public-routes.tsx
+│   │   ├── patient-routes.tsx
+│   │   ├── doctor-routes.tsx
+│   │   └── admin-routes.tsx
 │   │
-│   ├── app/                          # Next.js routes (if Next.js is selected)
-│   │   ├── (public)/
-│   │   │   ├── login/
-│   │   │   └── page.tsx
-│   │   │
+│   ├── layouts/
+│   │   ├── PublicLayout.tsx
+│   │   ├── PatientLayout.tsx
+│   │   ├── DoctorLayout.tsx
+│   │   └── AdminLayout.tsx
+│   │
+│   ├── pages/
+│   │   ├── public/
+│   │   │   └── LoginPage.tsx
 │   │   ├── patient/
-│   │   │   ├── dashboard/
-│   │   │   ├── appointment/
-│   │   │   ├── consent/
-│   │   │   ├── interview/
-│   │   │   ├── documents/
-│   │   │   ├── history/
-│   │   │   └── handoff/
-│   │   │
+│   │   │   ├── DashboardPage.tsx
+│   │   │   ├── AppointmentPage.tsx
+│   │   │   ├── ConsentPage.tsx
+│   │   │   ├── InterviewPage.tsx
+│   │   │   ├── DocumentsPage.tsx
+│   │   │   └── HistoryPage.tsx
 │   │   ├── doctor/
-│   │   │   ├── dashboard/
-│   │   │   ├── encounters/
-│   │   │   ├── encounters/[encounterId]/
-│   │   │   └── review/
-│   │   │
-│   │   ├── admin/
-│   │   │   ├── dashboard/
-│   │   │   ├── patients/
-│   │   │   ├── doctors/
-│   │   │   └── encounters/
-│   │   │
-│   │   ├── layout.tsx
-│   │   └── globals.css
+│   │   │   ├── DashboardPage.tsx
+│   │   │   ├── EncounterPage.tsx
+│   │   │   └── ReviewPage.tsx
+│   │   └── admin/
+│   │       ├── DashboardPage.tsx
+│   │       ├── PatientsPage.tsx
+│   │       ├── DoctorsPage.tsx
+│   │       └── EncountersPage.tsx
 │   │
 │   ├── components/
 │   │   ├── common/
 │   │   │   ├── Header.tsx
-│   │   │   ├── Footer.tsx
 │   │   │   ├── LanguageSelector.tsx
-│   │   │   ├── LoadingSpinner.tsx
+│   │   │   ├── LoadingState.tsx
 │   │   │   └── ErrorMessage.tsx
-│   │   │
 │   │   ├── forms/
 │   │   │   ├── PhoneNumberForm.tsx
 │   │   │   ├── OtpForm.tsx
 │   │   │   └── ConsentForm.tsx
-│   │   │
 │   │   ├── patient/
 │   │   │   ├── PatientProfile.tsx
-│   │   │   ├── AppointmentCard.tsx
 │   │   │   ├── InterviewQuestion.tsx
 │   │   │   ├── VoiceRecorder.tsx
 │   │   │   ├── TouchInput.tsx
-│   │   │   ├── DocumentUploader.tsx
-│   │   │   └── InterviewProgress.tsx
-│   │   │
-│   │   ├── doctor/
-│   │   │   ├── EncounterList.tsx
-│   │   │   ├── PatientSummary.tsx
-│   │   │   ├── MedicalTimeline.tsx
-│   │   │   ├── ConfidenceIndicator.tsx
-│   │   │   ├── RedFlagList.tsx
-│   │   │   ├── FactEditor.tsx
-│   │   │   └── ConfirmationPanel.tsx
-│   │   │
-│   │   └── admin/
-│   │       ├── DoctorManagement.tsx
-│   │       └── EncounterManagement.tsx
+│   │   │   └── DocumentUploader.tsx
+│   │   └── doctor/
+│   │       ├── EncounterList.tsx
+│   │       ├── PatientSummary.tsx
+│   │       ├── MedicalTimeline.tsx
+│   │       ├── ConfidenceIndicator.tsx
+│   │       ├── RedFlagList.tsx
+│   │       ├── FactEditor.tsx
+│   │       └── ConfirmationPanel.tsx
 │   │
 │   ├── features/
 │   │   ├── authentication/
@@ -160,8 +147,9 @@ apps/web/
 │   │   └── offline-sync/
 │   │
 │   ├── services/
-│   │   ├── api-client.ts             # Common HTTP client
+│   │   ├── api-client.ts             # Axios instance and interceptors
 │   │   ├── auth-service.ts
+│   │   ├── patient-service.ts
 │   │   ├── encounter-service.ts
 │   │   ├── consent-service.ts
 │   │   ├── interview-service.ts
@@ -174,286 +162,221 @@ apps/web/
 │   │   ├── useEncounter.ts
 │   │   └── useOnlineStatus.ts
 │   │
-│   ├── lib/
-│   │   ├── validators/
-│   │   ├── constants/
-│   │   └── formatters/
-│   │
-│   ├── store/                        # Shared client state, if needed
-│   ├── types/
-│   └── middleware.ts                 # Route-level session checks only
+│   ├── types/                        # TypeScript interfaces and types
+│   ├── utils/
+│   ├── constants/
+│   └── styles/
 │
 ├── tests/
 │   ├── components/
 │   └── features/
 │
+├── Dockerfile
 ├── package.json
 ├── tsconfig.json
+├── vite.config.ts
 └── README.md
 ```
 
-### Frontend module responsibilities
+**Frontend responsibilities**
+- Patient registration, OTP screens and profile.
+- Appointment/encounter display and consent capture.
+- Hindi/English interview UI with text, touch and voice-capture controls.
+- Secure document upload and upload status.
+- Doctor dashboard, timeline, source references and review controls.
+- Admin screens for managing users, doctors and encounters.
+- API calls through Axios; server-state fetching/caching through TanStack Query.
+- Client-side route guards improve navigation but do not enforce security. All permissions must be checked by Django on the server.
 
--   **Authentication:** patient/doctor/admin sign-in screens and OTP
-    flow.
--   **Patient registration:** basic profile and appointment/encounter
-    details.
--   **Consent:** clear Hindi/English notice, grant consent and request
-    revocation.
--   **Case-taking:** interview questions, text/touch input, and
-    voice-capture interface.
--   **Document upload:** capture or upload prescription/report pages.
--   **Medical history:** display the patient's collected history and
-    timeline.
--   **Doctor review:** display extracted facts, uncertainty indicators
-    and red flags; allow edit, reject and confirm actions.
--   **Secure sharing:** QR/BLE handoff user interface. The token is only
-    a pointer; it must never bypass backend authorisation.
--   **Offline sync:** queue supported patient-side inputs for later
-    synchronisation.
+Initial UI language scope: **Hindi and English only**.
 
-The initial user interface scope is **Hindi and English**. Do not add
-claims of support for all Indian languages unless the scope is formally
-expanded and evaluated.
+## 3. Backend — `backend/swasthik/`
 
-## 3. Backend --- `backend/api/`
+**Stack:** Python, Django, Django REST Framework, PostgreSQL and Django ORM.
 
-The FastAPI backend is responsible for authentication, encounters,
-consent, authorisation, record management, audit logging and API
-coordination. The backend must enforce access rules; hiding a page or
-button in the frontend is not security.
+Django provides the ORM, authentication foundation, admin utilities and built-in database migrations. DRF provides API views, serializers, permissions and REST responses. **SQLAlchemy, Alembic and FastAPI are not part of this selected stack.**
 
-``` text
-backend/api/
+```text
+backend/swasthik/
 │
-├── app/
-│   ├── main.py                       # FastAPI application entry point
-│   ├── config.py                     # Environment-based configuration
-│   ├── dependencies.py               # Shared FastAPI dependencies
-│   │
-│   ├── api/
-│   │   ├── router.py                 # Registers all route groups
-│   │   └── v1/
-│   │       ├── auth.py
-│   │       ├── patients.py
-│   │       ├── doctors.py
-│   │       ├── encounters.py
-│   │       ├── consent.py
-│   │       ├── interview.py
-│   │       ├── documents.py
-│   │       ├── summaries.py
-│   │       ├── facts.py
-│   │       ├── handoff.py
-│   │       ├── sync.py
-│   │       ├── audit.py
-│   │       └── health.py
-│   │
-│   ├── core/
-│   │   ├── security.py               # JWT/password/token helpers
-│   │   ├── permissions.py            # Role and permission definitions
-│   │   ├── access_gate.py            # Assignment + active-consent check
-│   │   ├── exceptions.py
-│   │   └── logging.py
-│   │
-│   ├── models/
-│   │   ├── user.py
-│   │   ├── patient.py
-│   │   ├── doctor.py
-│   │   ├── encounter.py
-│   │   ├── consent.py
-│   │   ├── interview.py
-│   │   ├── document.py
-│   │   ├── medical_fact.py
-│   │   ├── summary.py
-│   │   ├── handoff_token.py
-│   │   └── audit_entry.py
-│   │
-│   ├── schemas/
-│   │   ├── auth.py
-│   │   ├── patient.py
-│   │   ├── encounter.py
-│   │   ├── consent.py
-│   │   ├── interview.py
-│   │   ├── document.py
-│   │   ├── medical_fact.py
-│   │   ├── summary.py
-│   │   ├── handoff.py
-│   │   └── audit.py
-│   │
-│   ├── services/
-│   │   ├── auth_service.py
-│   │   ├── patient_service.py
-│   │   ├── encounter_service.py
-│   │   ├── consent_service.py
-│   │   ├── access_service.py
-│   │   ├── interview_service.py
-│   │   ├── document_service.py
-│   │   ├── history_service.py
-│   │   ├── summary_service.py
-│   │   ├── handoff_service.py
-│   │   ├── audit_service.py
-│   │   └── sync_service.py
-│   │
-│   ├── repositories/
-│   │   ├── user_repository.py
-│   │   ├── encounter_repository.py
-│   │   ├── consent_repository.py
-│   │   ├── document_repository.py
-│   │   ├── fact_repository.py
-│   │   └── audit_repository.py
-│   │
-│   ├── integrations/
-│   │   ├── otp_provider/
-│   │   ├── object_storage/
-│   │   ├── ai_processing/
-│   │   └── fhir/
-│   │       ├── mapper.py
-│   │       ├── resources.py
-│   │       └── mock_abdm_adapter.py
-│   │
-│   ├── workflows/
-│   │   ├── encounter_workflow.py
-│   │   ├── consent_workflow.py
-│   │   └── confirmation_workflow.py
-│   │
-│   └── utils/
-│       ├── datetime_utils.py
-│       ├── id_generator.py
-│       └── file_validation.py
+├── manage.py
+├── config/
+│   ├── __init__.py
+│   ├── settings/
+│   │   ├── base.py
+│   │   ├── development.py
+│   │   └── production.py
+│   ├── urls.py
+│   ├── asgi.py
+│   └── wsgi.py
 │
-├── migrations/                       # Database schema migrations
-├── tests/
-│   ├── unit/
-│   ├── api/
-│   ├── access_control/
-│   └── workflows/
+├── apps/
+│   ├── accounts/
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── permissions.py
+│   │   ├── services.py
+│   │   └── tests/
+│   ├── patients/
+│   ├── doctors/
+│   ├── appointments/
+│   ├── encounters/
+│   ├── consent/
+│   ├── interviews/
+│   ├── documents/
+│   ├── medical_history/
+│   ├── doctor_review/
+│   ├── secure_sharing/
+│   ├── audit/
+│   ├── offline_sync/
+│   └── interoperability/
 │
-├── requirements.txt
-├── pyproject.toml
-├── alembic.ini
+├── common/
+│   ├── permissions.py
+│   ├── authentication.py
+│   ├── exceptions.py
+│   ├── logging.py
+│   ├── validators.py
+│   └── utils.py
+│
+├── integrations/
+│   ├── otp_provider/
+│   ├── object_storage/
+│   ├── ai_processing/
+│   └── fhir/
+│       ├── mapper.py
+│       ├── resources.py
+│       └── mock_abdm_adapter.py
+│
+├── requirements/
+│   ├── base.txt
+│   ├── development.txt
+│   └── production.txt
+│
+├── Dockerfile
 └── README.md
 ```
 
-### Important backend responsibilities
+Each Django app should contain only the files it actually needs. For example, a simple app need not have a separate repository, service and selector layer unless its complexity justifies them. Django's ORM and migrations are used directly.
 
-1.  **Authentication:** OTP verification and short-lived JWT issuance.
-2.  **Encounter management:** create an encounter and associate it with
-    the patient and assigned doctor.
-3.  **Consent management:** store consent state, notice version,
-    timestamps and revocation.
-4.  **Access gate:** permit a doctor to read an encounter only when the
-    doctor is assigned and consent is active at the time of access.
-5.  **Fact management:** store extracted facts with source, status and
-    confidence-related metadata.
-6.  **Doctor confirmation:** only facts marked edited or confirmed may
-    enter the final clinical record.
-7.  **Audit logging:** record access decisions and relevant actions;
-    protect the audit chain against undetected modification.
-8.  **Handoff tokens:** issue short-lived, single-use pointer tokens.
-    Re-check authorisation when redeemed.
-9.  **Offline synchronisation:** accept queued events idempotently and
-    apply version/order checks.
-10. **FHIR adapter:** map confirmed data to HL7 FHIR R4 resources.
-    ABDM/HIS connectivity remains a proposed/mock integration until
-    actually connected and tested.
+### Backend responsibilities
+1. OTP verification and token issuance.
+2. Patient, doctor, appointment and encounter management.
+3. Consent grant, expiry and revocation.
+4. Server-side access checks on every protected medical-record request.
+5. Document metadata and private object-storage integration.
+6. Store patient answers and AI-extracted facts with source and review status.
+7. Doctor editing, rejection and confirmation.
+8. Audit access and important changes.
+9. Validate and process offline sync events.
+10. Map confirmed data to FHIR resources; ABDM/HIS connection remains mock/proposed until actually integrated.
 
-### Proposed API route groups
+### API route groups
 
-  --------------------------------------------------------------------------
-  Route                                  Purpose
-  -------------------------------------- -----------------------------------
-  `POST /auth/otp/request`               Request an OTP
+| Route | Purpose |
+|---|---|
+| `POST /api/auth/otp/request/` | Request OTP |
+| `POST /api/auth/otp/verify/` | Verify OTP and issue tokens |
+| `POST /api/token/refresh/` | Refresh access token |
+| `GET/POST /api/patients/` | Patient profile |
+| `GET/POST /api/appointments/` | Appointment management |
+| `GET/POST /api/encounters/` | Encounter management |
+| `POST /api/encounters/{id}/consent/` | Grant consent |
+| `DELETE /api/encounters/{id}/consent/` | Revoke consent |
+| `POST /api/encounters/{id}/answers/` | Submit interview answer |
+| `POST /api/encounters/{id}/documents/` | Upload document |
+| `GET /api/encounters/{id}/summary/` | Retrieve draft summary after access checks |
+| `PATCH /api/encounters/{id}/facts/{fact_id}/` | Edit a fact |
+| `POST /api/encounters/{id}/confirm/` | Confirm/reject reviewed facts |
+| `POST /api/handoff/tokens/` | Create pointer-only handoff token |
+| `POST /api/handoff/redeem/` | Redeem token after full authorisation |
+| `POST /api/sync/events/` | Synchronise offline events |
 
-  `POST /auth/otp/verify`                Verify OTP and issue a session
-                                         token
+These are proposed endpoints, not claims of completed implementation.
 
-  `POST /encounters`                     Create an encounter
+## 4. Authentication and security
 
-  `POST /encounters/{id}/consent`        Grant encounter consent
+- **OTP:** Phone verification through a selected SMS provider. Enforce expiry, attempt limits, resend throttling and rate limits.
+- **JWT:** Use short-lived access tokens and refresh tokens through a maintained Django-compatible JWT library such as Simple JWT. JWT is an authentication token format; it is not OAuth by itself.
+- **OAuth 2.0:** Add only if an external identity provider or delegated authorisation flow is required. Do not label basic OTP + JWT as OAuth.
+- **Password hashing:** If staff password login is enabled, use Django's password-hashing framework with **Argon2id** as the preferred password hasher. Never store plaintext passwords.
+- **RBAC:** Roles such as `PATIENT`, `DOCTOR` and `ADMIN`, enforced through Django/DRF permissions and object-level checks.
+- **Encounter access gate:** A doctor can access a record only if authenticated, authorised, assigned to that encounter and covered by active consent. Check this on every protected read/write.
+- **QR/BLE handoff:** If implemented, token is short-lived, single-use and pointer-only. Store a hash of the token where practical; never put patient data in the QR payload. Re-check assignment and consent when redeemed.
+- **Other controls:** HTTPS/TLS, secure secret management, audit logging, private file storage, upload validation, least privilege, encrypted backups and tested restoration.
 
-  `DELETE /encounters/{id}/consent`      Revoke consent
+## 5. Database and storage
 
-  `POST /encounters/{id}/turns`          Submit an interview answer and
-                                         obtain the next question
+### PostgreSQL
 
-  `POST /encounters/{id}/documents`      Upload a document page
+Use Django ORM models and Django migrations. Core entities:
 
-  `GET /encounters/{id}/summary`         Retrieve summary after server-side
-                                         access checks
+- `User` / role profile
+- `Patient`, `Doctor`
+- `Appointment`, `Encounter`, doctor assignment
+- `Consent`
+- `InterviewSession`, `InterviewAnswer`
+- `Document`, `DocumentPage`
+- `MedicalFact`, `Summary`, review/confirmation records
+- `HandoffToken`
+- `AuditLog`, `SyncEvent`
 
-  `PATCH /encounters/{id}/facts/{fid}`   Edit a fact
+Use foreign keys, unique constraints, indexes and database transactions for critical operations such as assignment, consent changes and confirmation.
 
-  `POST /encounters/{id}/confirm`        Confirm/reject facts or finalise
-                                         review
+### Document storage
 
-  `POST /handoff/tokens`                 Create a pointer-only handoff token
+- **MinIO** for local S3-compatible object storage; cloud S3-compatible storage in deployment.
+- Store document metadata and object keys in PostgreSQL, not the file bytes.
+- Keep buckets private. Serve files only after backend authorisation, using short-lived signed URLs or a controlled download endpoint.
+- Never commit real patient documents or credentials.
 
-  `POST /handoff/redeem`                 Redeem token after full
-                                         authorisation checks
+### Redis and background processing (optional)
 
-  `POST /sync/events`                    Synchronise queued offline events
+- **Redis:** Short-lived OTP state, rate limiting, caching and task broker if required.
+- **Celery:** Background OCR/document processing and notifications if jobs are too slow for normal API requests.
+- Start without these if the first working version does not need them. PostgreSQL remains the source of truth.
 
-  `GET /audit?encounter={id}`            Retrieve an authorised access trail
-  --------------------------------------------------------------------------
+## 6. AI/ML service — `services/ai-processing/`
 
-These are proposed service interfaces from the paper, not evidence that
-the endpoints are already deployed.
+**Owner:** Jashanpreet (AI/ML).  
+**Purpose:** speech recognition, OCR, information extraction and draft summary generation. It does not own clinical-record authorisation or final persistence.
 
-## 4. AI and document-processing service --- `services/ai-processing/`
-
-This is a separate logical service so speech, OCR and language-model
-processing can evolve without mixing them with the backend's security
-responsibilities.
-
-``` text
+```text
 services/ai-processing/
 │
 ├── app/
-│   ├── main.py
 │   ├── config.py
-│   │
 │   ├── interview/
-│   │   ├── question_controller.py     # Controls interview progression
-│   │   ├── state_machine.py           # Enforces required history domains
-│   │   ├── question_phraser.py        # LLM phrasing adapter
-│   │   ├── domain_coverage.py         # Tracks answered/missing domains
-│   │   └── readback.py                # Reads answers back for confirmation
-│   │
+│   │   ├── question_controller.py
+│   │   ├── state_machine.py
+│   │   ├── question_generator.py
+│   │   └── domain_coverage.py
 │   ├── speech/
 │   │   ├── speech_to_text.py
 │   │   ├── text_to_speech.py
-│   │   ├── language_detection.py
 │   │   └── providers/
 │   │       ├── bhashini_provider.py
 │   │       └── ai4bharat_provider.py
-│   │
 │   ├── document_ai/
 │   │   ├── image_preprocessing.py
 │   │   ├── ocr_engine.py
 │   │   ├── text_extraction.py
 │   │   ├── field_extraction.py
-│   │   ├── source_region_linking.py
-│   │   └── document_classifier.py
-│   │
-│   ├── medical_history/
+│   │   └── source_linking.py
+│   ├── extraction/
+│   │   ├── medical_entity_extraction.py
 │   │   ├── fact_normalizer.py
-│   │   ├── timeline_builder.py
+│   │   └── structured_output.py
+│   ├── summary/
 │   │   ├── summary_generator.py
-│   │   └── source_linker.py
-│   │
+│   │   └── timeline_builder.py
 │   ├── verification/
-│   │   ├── confidence_scoring.py
-│   │   ├── calibration.py
+│   │   ├── uncertainty_flags.py
 │   │   ├── missing_information.py
-│   │   ├── red_flag_rules.py
-│   │   ├── high_risk_validator.py
-│   │   └── confirmation_rules.py
-│   │
-│   ├── prompts/
-│   │   ├── interview_prompts/
-│   │   ├── extraction_prompts/
-│   │   └── summary_prompts/
-│   │
+│   │   ├── contradiction_checks.py
+│   │   └── red_flag_rules.py
 │   └── schemas/
 │       ├── extracted_fact.py
 │       ├── document_result.py
@@ -463,49 +386,51 @@ services/ai-processing/
 │   ├── interview/
 │   ├── speech/
 │   ├── document_ai/
-│   └── verification/
-│
+│   └── extraction/
 ├── requirements.txt
 └── README.md
 ```
 
-### AI pipeline responsibilities
+**Candidate tools:** BHASHINI/AI4Bharat for Hindi/English speech (verify current API support); PaddleOCR or Tesseract for OCR (benchmark on representative de-identified samples); a selected LLM API or evaluated self-hosted model for structured extraction and follow-up question suggestions.
 
--   **Interview controller:** maintain a structured interview and ensure
-    required history domains are covered. The finite-state machine
-    controls coverage; the language model should only help phrase
-    questions.
--   **Speech processing:** convert Hindi/English speech to text and
-    provide spoken prompts where supported.
--   **Document OCR:** preprocess uploaded pages, recognise text and
-    extract relevant medical fields.
--   **Source linking:** retain which document/page/region supports an
-    extracted fact.
--   **Timeline generation:** arrange history facts chronologically where
-    dates are available.
--   **Summary generation:** produce a structured draft for doctor
-    review.
--   **Confidence and verification:** flag uncertain, missing,
-    contradictory or high-risk facts. Do not silently treat a model
-    score as clinical certainty.
--   **Doctor confirmation:** AI output remains a draft. The doctor must
-    review and confirm or edit facts before they become part of the
-    final clinical record.
+AI outputs must preserve source references and uncertainty. They remain drafts until doctor review. The interview state machine should control required question coverage; the LLM may assist with phrasing, not make clinical decisions.
 
-**Implementation warning:** The research paper describes these AI
-modules as proposed/not integrated. Provider adapter files and tests in
-this structure are planned placeholders until actual services are
-connected and evaluated.
+## 7. Data Science module — `services/data-processing/`
 
-## 5. Shared contracts --- `shared/`
+**Owner:** Harshita (Data Science).  
+**Purpose:** clean, normalise, organise and evaluate data produced by patient inputs and AI extraction.
 
-Shared definitions reduce inconsistencies between the frontend, backend
-and AI service.
-
-``` text
-shared/
+```text
+services/data-processing/
 │
-├── contracts/
+├── preprocessing/
+│   ├── clean_text.py
+│   ├── normalize_values.py
+│   └── deduplicate_facts.py
+├── medical_history/
+│   ├── fact_standardization.py
+│   ├── timeline_generation.py
+│   └── missing_data_checks.py
+├── quality/
+│   ├── consistency_checks.py
+│   └── data_quality_metrics.py
+├── evaluation/
+│   ├── extraction_metrics.py
+│   └── evaluation_reports.py
+├── datasets/
+│   └── synthetic/                  # No real patient data in Git
+├── notebooks/                      # Exploratory analysis only
+├── tests/
+└── README.md
+```
+
+The data-processing module should consume documented structured inputs and return documented outputs. It must not silently change clinical meaning or turn missing information into assumed facts.
+
+## 8. Shared contracts — `shared/`
+
+```text
+shared/
+├── api-contracts/
 │   ├── auth/
 │   ├── patient/
 │   ├── encounter/
@@ -514,283 +439,274 @@ shared/
 │   ├── document/
 │   ├── medical-fact/
 │   ├── summary/
-│   ├── handoff/
-│   └── audit/
-│
+│   └── handoff/
 └── clinical-schema/
-    ├── history-domains/
-    │   ├── demographics
-    │   ├── chief-complaint
-    │   ├── history-of-present-illness
-    │   ├── past-medical-history
-    │   ├── medication-history
-    │   ├── allergy-history
-    │   ├── family-history
-    │   └── relevant-social-history
-    ├── fact-status/
+    ├── demographics/
+    ├── chief-complaint/
+    ├── present-illness/
+    ├── medical-history/
+    ├── medication-history/
+    ├── allergy-history/
+    ├── family-history/
     └── fhir-mappings/
 ```
 
-The exact clinical fields and conditional domains should be reviewed
-with qualified clinicians. The schema should distinguish mandatory,
-conditional and optional domains rather than asking every patient every
-question.
+Keep API contracts and field definitions consistent across frontend, Django backend, AI/ML and data-processing modules. Agree on JSON request/response examples before parallel implementation. Clinical fields should be reviewed by qualified clinicians.
 
-## 6. Infrastructure --- `infrastructure/`
+## 9. DevOps and cloud infrastructure — `infrastructure/`
 
-``` text
+**Owner:** Ansh (Cloud Computing). The team already knows Git/GitHub, Docker, Jenkins, Terraform, Ansible and Nagios, so these are the primary DevOps tools.
+
+```text
 infrastructure/
 │
 ├── docker/
 │   ├── frontend.Dockerfile
 │   ├── backend.Dockerfile
-│   └── ai-service.Dockerfile
+│   ├── ai-processing.Dockerfile
+│   └── data-processing.Dockerfile
+│
+├── jenkins/
+│   ├── Jenkinsfile
+│   └── scripts/
+│       ├── build-images.sh
+│       ├── run-tests.sh
+│       └── deploy.sh
+│
+├── terraform/
+│   ├── environments/
+│   │   ├── dev/
+│   │   ├── staging/
+│   │   └── production/
+│   ├── modules/
+│   │   ├── networking/
+│   │   ├── compute/
+│   │   ├── database/
+│   │   └── storage/
+│   └── README.md
+│
+├── ansible/
+│   ├── inventory/
+│   │   ├── development.ini
+│   │   └── production.ini
+│   ├── playbooks/
+│   │   ├── site.yml
+│   │   ├── configure-server.yml
+│   │   └── deploy-swasthik.yml
+│   └── roles/
+│       ├── common/
+│       ├── docker/
+│       ├── nginx/
+│       ├── application/
+│       └── nagios-client/
+│
+├── nginx/
+│   ├── nginx.conf
+│   └── conf.d/
+│       └── swasthik.conf
+│
+├── nagios/
+│   ├── nagios.cfg
+│   ├── hosts/
+│   ├── services/
+│   └── commands/
 │
 ├── database/
-│   ├── init/
-│   └── seeds/
-│       └── synthetic_demo_data.sql
+│   ├── backup/
+│   └── restore/
 │
-├── monitoring/
-│   ├── healthchecks/
-│   └── dashboards/
-│
-└── deployment/
-    ├── development/
-    ├── staging/
-    └── production/
+└── storage/
+    └── minio/
 ```
 
-Use environment variables for credentials and service configuration.
-Never commit real OTP credentials, JWT secrets, database passwords,
-patient documents, or real patient records. Use synthetic data for
-development and demonstrations.
+### DevOps responsibilities and flow
 
-## 7. Documentation --- `docs/`
+| Tool | Swasthik use |
+|---|---|
+| Git + GitHub | Branching, pull requests, code review and version control |
+| Docker | Package frontend, Django backend and processing services |
+| Docker Compose | Local multi-container environment |
+| Jenkins | Main CI/CD pipeline: test, build, publish and deploy |
+| Terraform | Provision cloud networking, compute, database and storage resources |
+| Ansible | Configure provisioned servers and deploy application containers |
+| NGINX | Reverse proxy and HTTPS termination |
+| Nagios | Monitor server availability, CPU, memory, disk and service health |
 
-``` text
+**Pipeline:** GitHub push/merge → Jenkins tests and builds → publish container images → Terraform provisions/updates infrastructure when required → Ansible configures hosts and deploys images → Nagios monitors deployed hosts/services.
+
+Terraform and Ansible have different jobs: Terraform provisions infrastructure; Ansible configures operating systems and application deployment. Jenkins is the primary CI/CD system; avoid duplicating the same deployment pipeline in GitHub Actions.
+
+### Docker Compose networking
+
+Compose creates an application network. Containers connect using service names, not `localhost`:
+- Django backend → `db:5432`
+- Django/backend worker → `redis:6379` (if enabled)
+- Backend → `minio:9000` (if enabled)
+
+Only required ports should be published to the host. PostgreSQL, Redis and object storage should not be exposed publicly.
+
+## 10. Documentation — `docs/`
+
+```text
 docs/
-│
 ├── architecture/
 │   ├── system-architecture.md
+│   ├── project-structure.md
+│   ├── tech-stack.md
 │   ├── component-diagram.md
 │   ├── data-flow.md
 │   ├── patient-workflow.md
 │   └── deployment-architecture.md
-│
 ├── api/
 │   ├── endpoint-reference.md
 │   └── sample-requests.md
-│
 ├── research/
 │   ├── research-paper/
 │   ├── dissertation/
 │   ├── literature-review.md
 │   └── evaluation-plan.md
-│
 ├── security/
 │   ├── threat-model.md
 │   ├── access-control.md
 │   ├── consent-lifecycle.md
-│   ├── audit-logging.md
 │   └── data-protection.md
-│
+├── devops/
+│   ├── ci-cd-pipeline.md
+│   ├── terraform-setup.md
+│   ├── ansible-deployment.md
+│   ├── docker-setup.md
+│   └── nagios-monitoring.md
 └── user-guides/
     ├── patient-guide.md
     ├── doctor-guide.md
     └── admin-guide.md
 ```
 
-## 8. Testing strategy --- `tests/`
+## 11. Testing — `tests/`
 
-``` text
+```text
 tests/
-│
 ├── integration/
-│   ├── auth-encounter-flow.test
-│   ├── consent-access-flow.test
-│   └── document-summary-flow.test
-│
+│   ├── authentication-encounter-flow/
+│   ├── consent-access-flow/
+│   └── document-summary-flow/
 ├── end-to-end/
-│   ├── patient-journey.test
-│   └── doctor-review-journey.test
-│
+│   ├── patient-journey/
+│   └── doctor-review-journey/
 ├── security/
-│   ├── unassigned-doctor-denied.test
-│   ├── revoked-consent-denied.test
-│   ├── expired-token-denied.test
-│   ├── replayed-token-denied.test
-│   └── audit-tampering.test
-│
+│   ├── unassigned-doctor-denied/
+│   ├── revoked-consent-denied/
+│   ├── expired-token-denied/
+│   ├── replayed-token-denied/
+│   └── audit-access/
 └── test-data/
     ├── synthetic-patients/
     ├── synthetic-encounters/
     └── sample-documents/
 ```
 
-Test cases should cover both permitted and denied actions. In
-particular:
+**Testing tools:** Django test framework / Pytest for backend and Python modules; Vitest + React Testing Library for frontend unit/component tests; Playwright for browser end-to-end tests. Add tests for both allowed and denied access.
 
--   An Encounter ID alone must never grant access.
--   A doctor who is not assigned to the encounter must be denied.
--   Revoked or expired consent must block future reads.
--   A QR/BLE token must be short-lived and single-use, and must not
-    contain medical data.
--   Every access decision should be audited.
--   Offline events should synchronise idempotently.
--   Uncertain or high-risk facts must not be auto-confirmed.
--   AI/OCR quality requires separate evaluation; passing backend logic
-    tests does not prove AI accuracy or clinical safety.
+Critical security tests:
+- Encounter ID alone never grants access.
+- Unassigned doctors are denied.
+- Revoked/expired consent blocks subsequent access.
+- Expired or replayed handoff tokens are rejected.
+- Every protected access decision is audited.
+- Offline sync is idempotent.
+- Unverified AI facts cannot enter the confirmed record without doctor review.
 
-## 9. Suggested database entities
+Passing software tests does not prove AI accuracy, clinical safety or usability.
 
-The following are logical entities; the final relational schema should
-be normalised and reviewed before implementation.
+## 12. Suggested database entities
 
-  -----------------------------------------------------------------------
-  Entity/table                        Purpose
-  ----------------------------------- -----------------------------------
-  `users`                             Login identity and role
+| Entity | Purpose |
+|---|---|
+| `users` | Login identity and role |
+| `patients` / `doctors` | Role-specific profiles |
+| `appointments` | Appointment details |
+| `encounters` | Consultation instance and assigned doctor |
+| `consents` | Consent state, notice version, grant/revoke timestamps |
+| `interview_sessions` / `interview_answers` | Interview progress and patient answers |
+| `documents` / `document_pages` | Uploaded file metadata and page processing state |
+| `medical_facts` | Extracted or patient-reported facts, source and review status |
+| `summaries` | Draft summary versions |
+| `doctor_reviews` | Review and confirmation records |
+| `handoff_tokens` | Hashed token metadata, expiry and redemption state |
+| `audit_logs` | Access and modification events |
+| `sync_events` | Offline event identifiers and processing status |
 
-  `patients`                          Patient profile
+Preserve provenance for every medical fact: source type, source document/page or interview answer, extraction status and doctor-review status.
 
-  `doctors`                           Doctor profile
+## 13. Workflow-to-module mapping
 
-  `encounters`                        Consultation instance and assigned
-                                      doctor
+| Workflow | Frontend | Backend | Specialist module |
+|---|---|---|---|
+| OTP login | `features/authentication/` | `apps/accounts/` | — |
+| Appointment and encounter | `features/appointments/` | `apps/appointments/`, `apps/encounters/` | — |
+| Consent and access | `features/consent/` | `apps/consent/`, `common/permissions.py` | — |
+| Interview | `features/case-taking/` | `apps/interviews/` | AI `interview/`, `speech/` |
+| Document upload | `features/document-upload/` | `apps/documents/` | AI `document_ai/` |
+| Data cleaning and timeline | `features/medical-history/` | `apps/medical_history/` | `data-processing/` |
+| AI draft summary | `features/medical-history/` | `apps/medical_history/` | AI `summary/`, `extraction/` |
+| Doctor review | `features/doctor-review/` | `apps/doctor_review/` | AI uncertainty flags |
+| QR/BLE handoff | `features/secure-sharing/` | `apps/secure_sharing/` | — |
+| Offline sync | `features/offline-sync/` | `apps/offline_sync/` | — |
+| FHIR mapping | — | `apps/interoperability/` | — |
+| Provision/deploy/monitor | — | — | `infrastructure/` |
 
-  `consents`                          Consent state, notice version,
-                                      grant/revoke timestamps
+## 14. Team ownership
 
-  `interview_sessions`                Interview progress and language
+| Member | Specialisation | Main ownership |
+|---|---|---|
+| Sagar | Full stack | Overall architecture, database/API design, core backend integration and technical coordination |
+| Harshit | Full stack | Patient frontend, registration, OTP/consent screens and frontend-backend integration |
+| Rudra | Full stack | Interview workflow UI, doctor dashboard and frontend integration |
+| Harshita | Data Science | Data cleaning, normalisation, structured history, timeline, data-quality checks and evaluation |
+| Ansh | Cloud Computing | Docker, Jenkins, Terraform, Ansible, cloud deployment, NGINX, Nagios, backups and monitoring |
+| Jashanpreet | AI/ML | Speech/OCR/LLM experiments, extraction pipeline, uncertainty handling and model evaluation |
 
-  `interview_answers`                 Patient-provided answers
+All modules should agree on API contracts and data formats before parallel implementation. The Django backend remains responsible for access control and persistence; specialist services return structured outputs through documented interfaces.
 
-  `documents`                         Uploaded prescription/report
-                                      metadata
+## 15. Recommended implementation order
 
-  `document_pages`                    Individual uploaded pages and
-                                      processing status
+1. **Foundation:** React/Vite app, Django/DRF backend, PostgreSQL, Git workflow and Docker Compose.
+2. **Core patient flow:** OTP, patient profile, appointment, encounter and consent.
+3. **Access control:** doctor assignment, consent-aware access gate and audit logging.
+4. **Interview and doctor UI:** text/touch interview, draft history and doctor review.
+5. **Document processing:** secure uploads, OCR, extraction and source references.
+6. **AI and data processing:** speech, structured extraction, timeline, uncertainty and evaluation.
+7. **DevOps deployment:** Jenkins pipeline, Terraform provisioning, Ansible configuration, NGINX and Nagios.
+8. **Advanced features:** offline sync, QR/BLE handoff and FHIR/mock ABDM-HIS adapter.
 
-  `medical_facts`                     Extracted or patient-reported facts
-                                      with source and review status
+## 16. Project boundaries
 
-  `summaries`                         Generated draft summaries and
-                                      versions
+- Swasthik collects and organises pre-consultation history; it is not an autonomous diagnosis system.
+- Initial interface scope is Hindi and English.
+- AI-generated information remains unverified until reviewed by a doctor.
+- Medical-record access requires authentication, appropriate role, doctor assignment and active encounter consent. Encounter IDs and QR codes alone are not credentials.
+- FHIR and ABDM/HIS integrations are planned/mock until connected and tested.
+- Offline capture does not imply that cloud speech/OCR/LLM processing works without connectivity; deferred processing may occur after reconnection.
+- Use synthetic data for development and demos unless an approved clinical-data process exists.
+- Do not claim production security, clinical benefit, AI accuracy or user-study results without appropriate evidence.
 
-  `handoff_tokens`                    Hashed token metadata, expiry and
-                                      redemption state
+## 17. Root README checklist
 
-  `audit_logs`                        Access and modification events
-
-  `sync_events`                       Offline event identifiers and
-                                      processing status
-  -----------------------------------------------------------------------
-
-Medical facts should preserve provenance: whether a fact came from a
-patient answer, an uploaded document or another source; which source
-supports it; and whether it is pending, edited, confirmed or rejected.
-
-## 10. How the main workflow maps to folders
-
-  -------------------------------------------------------------------------------------------------------
-  Workflow step           Main frontend area           Main backend area            AI/service area
-  ----------------------- ---------------------------- ---------------------------- ---------------------
-  Patient OTP login       `features/authentication`    `api/v1/auth.py`,            ---
-                                                       `services/auth_service.py`   
-
-  Appointment/encounter   `features/appointments`      `encounter_service.py`       ---
-
-  Consent                 `features/consent`           `consent_service.py`,        ---
-                                                       `access_gate.py`             
-
-  Hindi/English interview `features/case-taking`       `interview_service.py`       `interview/`,
-                                                                                    `speech/`
-
-  Prescription/report     `features/document-upload`   `document_service.py`        `document_ai/`
-  upload                                                                            
-
-  Timeline and summary    `features/medical-history`   `history_service.py`,        `medical_history/`,
-                                                       `summary_service.py`         `verification/`
-
-  Doctor review           `features/doctor-review`     `facts.py`, `summaries.py`   Confidence and
-                                                                                    red-flag output
-
-  QR/BLE handoff          `features/secure-sharing`    `handoff_service.py`,        ---
-                                                       `access_gate.py`             
-
-  Offline capture/sync    `features/offline-sync`      `sync_service.py`            ---
-
-  FHIR exchange           ---                          `integrations/fhir/`         ---
-  -------------------------------------------------------------------------------------------------------
-
-## 11. Recommended implementation order
-
-The research paper's roadmap can be translated into the following
-development sequence:
-
-1.  **Foundation and backend control logic:** authentication interfaces,
-    roles, encounters, consent lifecycle, server-side access gate and
-    audit trail.
-2.  **Patient interface and interview workflow:** Hindi/English UI,
-    touch/text capture, interview state and progress tracking. Add
-    speech/LLM providers only when ready to integrate and test them.
-3.  **Document module:** secure upload, image preprocessing, OCR,
-    extraction and source-region linking.
-4.  **Verification and doctor dashboard:** confidence/uncertainty
-    handling, missing-domain checks, red-flag rules, fact editing and
-    mandatory confirmation.
-5.  **Offline-first behaviour and sharing:** encrypted local capture,
-    idempotent sync queue and pointer-only QR/BLE tokens.
-6.  **Interoperability and evaluation:** FHIR R4 mapping, mock ABDM/HIS
-    adapter, component testing and a properly approved simulated-patient
-    evaluation.
-
-## 12. Important project boundaries
-
--   Swasthik is a **patient case-taking and medical-history organisation
-    system**, not an autonomous diagnosis system.
--   The initial language scope is Hindi and English.
--   AI-generated summaries are drafts for clinician review, not final
-    clinical decisions.
--   Access depends on both doctor assignment and active patient consent.
-    An Encounter ID or QR code is not an access credential.
--   FHIR mapping and mock ABDM/HIS adapters are planned; do not describe
-    them as live integrations until implemented and tested.
--   Offline capture does not mean that cloud-based speech recognition,
-    OCR or LLM processing works without connectivity. The paper
-    describes deferred processing after reconnection for those
-    components.
--   The project should use synthetic data during development and
-    demonstration unless an approved, compliant clinical-data process is
-    established.
--   Passing deterministic control-logic tests does not establish
-    production security, AI accuracy, usability or clinical benefit.
-
-## 13. Root README checklist
-
-The root `README.md` should include:
-
-1.  Project overview and problem statement.
-2.  Scope and limitations.
-3.  Main features and user roles.
-4.  Architecture diagram.
-5.  Technology stack, clearly marking planned versus implemented items.
-6.  Prerequisites and local setup instructions.
-7.  Environment variable setup using `.env.example`.
-8.  Database setup and migration commands.
-9.  How to run frontend, backend and AI service separately.
+The root `README.md` should contain:
+1. Project overview, problem statement and scope.
+2. Features and user roles.
+3. Architecture and workflow diagrams.
+4. Technology stack, marking proposed versus implemented components.
+5. Prerequisites and local setup.
+6. `.env.example` configuration.
+7. Docker Compose startup and database migration commands.
+8. How to run frontend, backend and specialist services.
+9. Jenkins, Terraform and Ansible deployment overview.
 10. Test commands and current test status.
-11. API documentation location.
+11. API documentation.
 12. Security and synthetic-data warning.
-13. Team member responsibilities.
-14. Roadmap and known limitations.
+13. Team responsibilities, roadmap and known limitations.
 
-------------------------------------------------------------------------
+---
 
-**Final note:** Start with the smallest working vertical slice: patient
-login → encounter → consent → structured text interview → doctor access
-gate → doctor review. Add OCR, speech, LLM processing, offline
-synchronisation and FHIR integration incrementally. This keeps the
-project testable and prevents the folder structure from becoming a
-collection of empty modules.
+**Final recommendation:** First deliver a working vertical slice: patient OTP → encounter → consent → text-based history → doctor assignment/authorisation check → doctor review. Then add OCR, speech, LLM processing, data-science enhancements, offline sync and FHIR incrementally. Keep the folder structure aligned with modules that are actually being developed; avoid creating empty layers just to make the repository look large.
