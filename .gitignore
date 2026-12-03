@@ -13,11 +13,11 @@ htmlcov/
 .coverage
 .coverage.*
 
-# Local Python environments
-.venv/
-venv/
-env/
-ENV/
+# Local Python environments (at any depth)
+**/.venv/
+**/venv/
+**/env/
+**/ENV/
 
 # Django local data and generated files
 *.sqlite3
@@ -36,7 +36,7 @@ ENV/
 !.env.*.sample
 
 # Node.js and Vite
-node_modules/
+**/node_modules/
 dist/
 dist-ssr/
 .vite/
