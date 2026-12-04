@@ -76,7 +76,7 @@ Confirmed clinical record
 
 ### 4.1 Frontend
 
-**Technology:** React, Vite, TypeScript, Tailwind CSS, React Router, Axios and TanStack Query.
+**Technology:** React, Vite, Tailwind CSS, React Router, Axios and TanStack Query.
 
 The frontend provides role-specific interfaces through one application:
 

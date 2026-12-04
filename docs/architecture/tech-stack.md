@@ -9,7 +9,7 @@
 
 | Layer | Selected technology | Use |
 |---|---|---|
-| Frontend | React + Vite + TypeScript | Patient, doctor and admin web interfaces |
+| Frontend | React + Vite | Patient, doctor and admin web interfaces |
 | UI styling | Tailwind CSS | Responsive UI and design system |
 | Routing | React Router | Client-side page and role-based route handling |
 | API communication | Axios | HTTP requests from frontend to backend |
@@ -35,8 +35,7 @@
 
 ## 2. Frontend
 
-- **React + Vite:** Build the patient intake flow, doctor dashboard and admin interface as a single-page application.
-- **TypeScript:** Define types for API responses and core objects such as `Patient`, `Appointment`, `Encounter`, `Consent` and `MedicalHistoryEntry`. Team members should learn interfaces, types, props, state and API typing before relying on generated code.
+- **React + Vite:** Build the patient intake flow, doctor dashboard and admin interface as a single-page application. Define types for API responses and core objects such as `Patient`, `Appointment`, `Encounter`, `Consent` and `MedicalHistoryEntry`. Team members should learn interfaces, types, props, state and API typing before relying on generated code.
 - **Tailwind CSS:** Responsive styling and reusable UI patterns.
 - **React Router:** Routes such as `/patient`, `/doctor/encounters/:id` and `/admin`.
 - **Axios:** Central API client with a configured base URL, request/response handling and token refresh logic. Do not store sensitive medical data in browser storage.
@@ -172,4 +171,4 @@ Start with the frontend, Django backend and PostgreSQL. Add Redis, MinIO, Celery
 4. Choose the deployment provider and S3-compatible storage based on budget, data residency and security requirements.
 5. Decide whether Redis/Celery are necessary after defining document-processing workload and response-time needs.
 
-**Baseline recommendation:** React + Vite + TypeScript, Django + DRF, PostgreSQL, Django ORM/migrations, Axios, Docker Compose and GitHub Actions. Add the optional services and AI providers incrementally after testing them. This keeps the core stack aligned with the team's existing skills while leaving room for the specialist modules.
+**Baseline recommendation:** React + Vite, Django + DRF, PostgreSQL, Django ORM/migrations, Axios, Docker Compose and GitHub Actions. Add the optional services and AI providers incrementally after testing them. This keeps the core stack aligned with the team's existing skills while leaving room for the specialist modules.
