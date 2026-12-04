@@ -1,7 +1,7 @@
 # Swasthik — Detailed Project Folder Structure
 
 **Project:** Swasthik: AI-Powered Patient Case-Taking and Secure History Sharing System for Government Hospital OPDs in India  
-**Architecture:** React + Vite + TypeScript frontend, Django REST Framework backend, PostgreSQL database, separate AI/ML processing module, and DevOps-managed deployment.
+**Architecture:** React + Vite Frontend, Django REST Framework backend, PostgreSQL database, separate AI/ML processing module, and DevOps-managed deployment.
 
 > **Status:** Proposed implementation structure. It does not imply that every component is already implemented. The research work is currently at TRL 2: deterministic control logic has a reference implementation, while the full frontend, database deployment, AI integrations and production infrastructure remain planned.
 
@@ -11,7 +11,7 @@
 swasthik/
 │
 ├── frontend/
-│   └── web/                         # React + Vite + TypeScript
+│   └── web/                         # React + Vite
 │
 ├── backend/
 │   └── swasthik/                    # Django + Django REST Framework
@@ -62,11 +62,10 @@ swasthik/
 
 ## 2. Frontend — `frontend/web/`
 
-**Stack:** React, Vite, TypeScript, Tailwind CSS, React Router, Axios and TanStack Query.
+**Stack:** React, Vite,  Tailwind CSS, React Router, Axios and TanStack Query.
 
 ```text
 frontend/web/
-│
 ├── public/
 │   ├── images/
 │   ├── icons/
@@ -75,64 +74,46 @@ frontend/web/
 │       └── hi/
 │
 ├── src/
-│   ├── main.tsx
-│   ├── App.tsx
+│   ├── main.jsx
+│   ├── App.jsx
+│   │
 │   ├── routes/
-│   │   ├── public-routes.tsx
-│   │   ├── patient-routes.tsx
-│   │   ├── doctor-routes.tsx
-│   │   └── admin-routes.tsx
+│   │   ├── public-routes.jsx
+│   │   ├── patient-routes.jsx
+│   │   ├── doctor-routes.jsx
+│   │   └── admin-routes.jsx
 │   │
 │   ├── layouts/
-│   │   ├── PublicLayout.tsx
-│   │   ├── PatientLayout.tsx
-│   │   ├── DoctorLayout.tsx
-│   │   └── AdminLayout.tsx
+│   │   ├── PublicLayout.jsx
+│   │   ├── PatientLayout.jsx
+│   │   ├── DoctorLayout.jsx
+│   │   └── AdminLayout.jsx
 │   │
 │   ├── pages/
 │   │   ├── public/
-│   │   │   └── LoginPage.tsx
+│   │   │   └── LoginPage.jsx
 │   │   ├── patient/
-│   │   │   ├── DashboardPage.tsx
-│   │   │   ├── AppointmentPage.tsx
-│   │   │   ├── ConsentPage.tsx
-│   │   │   ├── InterviewPage.tsx
-│   │   │   ├── DocumentsPage.tsx
-│   │   │   └── HistoryPage.tsx
+│   │   │   ├── DashboardPage.jsx
+│   │   │   ├── AppointmentPage.jsx
+│   │   │   ├── ConsentPage.jsx
+│   │   │   ├── InterviewPage.jsx
+│   │   │   ├── DocumentsPage.jsx
+│   │   │   └── HistoryPage.jsx
 │   │   ├── doctor/
-│   │   │   ├── DashboardPage.tsx
-│   │   │   ├── EncounterPage.tsx
-│   │   │   └── ReviewPage.tsx
+│   │   │   ├── DashboardPage.jsx
+│   │   │   ├── EncounterPage.jsx
+│   │   │   └── ReviewPage.jsx
 │   │   └── admin/
-│   │       ├── DashboardPage.tsx
-│   │       ├── PatientsPage.tsx
-│   │       ├── DoctorsPage.tsx
-│   │       └── EncountersPage.tsx
+│   │       ├── DashboardPage.jsx
+│   │       ├── PatientsPage.jsx
+│   │       ├── DoctorsPage.jsx
+│   │       └── EncountersPage.jsx
 │   │
 │   ├── components/
 │   │   ├── common/
-│   │   │   ├── Header.tsx
-│   │   │   ├── LanguageSelector.tsx
-│   │   │   ├── LoadingState.tsx
-│   │   │   └── ErrorMessage.tsx
 │   │   ├── forms/
-│   │   │   ├── PhoneNumberForm.tsx
-│   │   │   ├── OtpForm.tsx
-│   │   │   └── ConsentForm.tsx
 │   │   ├── patient/
-│   │   │   ├── PatientProfile.tsx
-│   │   │   ├── InterviewQuestion.tsx
-│   │   │   ├── VoiceRecorder.tsx
-│   │   │   ├── TouchInput.tsx
-│   │   │   └── DocumentUploader.tsx
 │   │   └── doctor/
-│   │       ├── EncounterList.tsx
-│   │       ├── PatientSummary.tsx
-│   │       ├── MedicalTimeline.tsx
-│   │       ├── ConfidenceIndicator.tsx
-│   │       ├── RedFlagList.tsx
-│   │       ├── FactEditor.tsx
-│   │       └── ConfirmationPanel.tsx
 │   │
 │   ├── features/
 │   │   ├── authentication/
@@ -147,22 +128,21 @@ frontend/web/
 │   │   └── offline-sync/
 │   │
 │   ├── services/
-│   │   ├── api-client.ts             # Axios instance and interceptors
-│   │   ├── auth-service.ts
-│   │   ├── patient-service.ts
-│   │   ├── encounter-service.ts
-│   │   ├── consent-service.ts
-│   │   ├── interview-service.ts
-│   │   ├── document-service.ts
-│   │   └── doctor-service.ts
+│   │   ├── api-client.js
+│   │   ├── auth-service.js
+│   │   ├── patient-service.js
+│   │   ├── encounter-service.js
+│   │   ├── consent-service.js
+│   │   ├── interview-service.js
+│   │   ├── document-service.js
+│   │   └── doctor-service.js
 │   │
 │   ├── hooks/
-│   │   ├── useAuth.ts
-│   │   ├── useLanguage.ts
-│   │   ├── useEncounter.ts
-│   │   └── useOnlineStatus.ts
+│   │   ├── useAuth.js
+│   │   ├── useLanguage.js
+│   │   ├── useEncounter.js
+│   │   └── useOnlineStatus.js
 │   │
-│   ├── types/                        # TypeScript interfaces and types
 │   ├── utils/
 │   ├── constants/
 │   └── styles/
@@ -173,9 +153,9 @@ frontend/web/
 │
 ├── Dockerfile
 ├── package.json
-├── tsconfig.json
-├── vite.config.ts
+├── vite.config.js
 └── README.md
+
 ```
 
 **Frontend responsibilities**
