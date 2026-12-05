@@ -1,0 +1,101 @@
+patient_id,age,symptoms,medical_history,medicines,allergies,symptom_duration_days
+SW001,82.0,Fever,Migraine,Metformin,Penicillin,8
+SW002,18.0,"Cough, Skin rash, Dizziness",Diabetes,Levothyroxine,Pollen,2
+SW003,4.0,Fatigue,Hypertension,,Peanuts,1
+SW004,72.0,Diarrhea,Migraine,Omeprazole,Peanuts,14
+SW005,29.0,"Joint pain, Sore throat",None,None,None known,25
+SW006,21.0,"Abdominal pain, Nausea, Sore throat",Hypertension,Cetirizine,Dust,4
+SW007,,"Cough, Nausea",None,Metformin,,9
+SW008,6.0,"Body ache, Dizziness, Cough",Thyroid disorder,Paracetamol,Peanuts,10
+SW009,81.0,"Nausea, Joint pain, Fatigue",Migraine,Paracetamol,,22
+SW010,30.0,"Cough, Fatigue",None,Paracetamol,Pollen,9
+SW011,59.0,"Nausea, Headache, Diarrhea",Asthma,,Latex,9
+SW012,90.0,"Skin rash, Cough, Joint pain",Migraine,Cetirizine,Peanuts,24
+SW013,32.0,Body ache,Thyroid disorder,Metformin,Latex,23
+SW014,72.0,Skin rash,Asthma,None,None known,8
+SW015,5.0,"Abdominal pain, Sore throat",Diabetes,Cetirizine,Peanuts,29
+SW016,41.0,Skin rash,Thyroid disorder,Amlodipine,Latex,15
+SW017,19.0,"Headache, Fatigue",Migraine,Levothyroxine,Peanuts,9
+SW018,75.0,"Joint pain, Abdominal pain",Asthma,Cetirizine,Penicillin,17
+SW019,64.0,Fever,None,Paracetamol,Penicillin,21
+SW020,21.0,"Abdominal pain, Joint pain, Cough",Thyroid disorder,Amlodipine,Peanuts,15
+SW021,68.0,"Dizziness, Fever",Migraine,Omeprazole,None known,22
+SW022,69.0,"Skin rash, Nausea",Diabetes,Metformin,Pollen,6
+SW023,59.0,Diarrhea,Migraine,Metformin,Peanuts,25
+SW024,,"Cough, Skin rash, Sore throat",None,Omeprazole,Peanuts,20
+SW025,26.0,Nausea,None,Cetirizine,Peanuts,25
+SW026,68.0,Joint pain,Asthma,Amlodipine,None known,4
+SW027,47.0,"Fatigue, Fever",Hypertension,Levothyroxine,None known,3
+SW028,63.0,,None,Cetirizine,Penicillin,22
+SW029,61.0,"Headache, Sore throat, Dizziness",None,Levothyroxine,,7
+SW030,70.0,"Diarrhea, Fatigue, Sore throat",Thyroid disorder,Omeprazole,Latex,12
+SW031,57.0,"Body ache, Cough, Fatigue",Hypertension,Paracetamol,Dust,1
+SW032,76.0,"Fatigue, Joint pain, Diarrhea",Diabetes,Paracetamol,Latex,21
+SW033,8.0,Cough,,None,Dust,3
+SW034,,Sore throat,Migraine,Amlodipine,Penicillin,18
+SW035,17.0,"Joint pain, Diarrhea, Body ache",Hypertension,None,Pollen,26
+SW036,53.0,Cough,,Omeprazole,Pollen,12
+SW037,55.0,"Body ache, Fever",Migraine,Omeprazole,Latex,4
+SW038,8.0,"Diarrhea, Nausea",None,None,None known,8
+SW039,25.0,Dizziness,Thyroid disorder,Cetirizine,Pollen,6
+SW040,36.0,"Fatigue, Cough",Thyroid disorder,None,Peanuts,4
+SW041,7.0,"Dizziness, Fever, Cough",None,None,Penicillin,6
+SW042,53.0,,None,Amlodipine,None known,6
+SW043,49.0,Abdominal pain,Asthma,None,Pollen,10
+SW044,55.0,,Hypertension,Cetirizine,Dust,7
+SW045,8.0,"Diarrhea, Dizziness, Fever",Migraine,Metformin,,2
+SW046,75.0,"Dizziness, Diarrhea",Hypertension,Paracetamol,Peanuts,3
+SW047,24.0,Joint pain,Diabetes,Omeprazole,Penicillin,13
+SW048,16.0,"Fatigue, Joint pain, Skin rash",Diabetes,Levothyroxine,None known,14
+SW049,,"Joint pain, Dizziness, Nausea",,Cetirizine,Latex,23
+SW050,41.0,Sore throat,Thyroid disorder,Cetirizine,Latex,21
+SW051,39.0,"Nausea, Cough",Diabetes,Amlodipine,Peanuts,19
+SW052,13.0,Dizziness,Hypertension,Levothyroxine,Dust,5
+SW053,45.0,Fatigue,Asthma,Metformin,Penicillin,15
+SW054,70.0,"Sore throat, Joint pain, Dizziness",,Omeprazole,Peanuts,10
+SW055,85.0,Headache,Asthma,Paracetamol,None known,24
+SW056,71.0,Sore throat,Asthma,Levothyroxine,Penicillin,23
+SW057,44.0,Skin rash,Migraine,None,Dust,17
+SW058,63.0,"Fever, Cough",Migraine,Amlodipine,Dust,2
+SW059,1.0,,Asthma,Cetirizine,Latex,15
+SW060,,"Abdominal pain, Dizziness, Fever",Diabetes,Paracetamol,Latex,29
+SW061,20.0,"Fever, Nausea, Joint pain",Heart disease,,Pollen,5
+SW062,6.0,"Nausea, Fever",Asthma,Cetirizine,Latex,8
+SW063,86.0,Nausea,None,Levothyroxine,Pollen,20
+SW064,20.0,Headache,None,None,Penicillin,29
+SW065,53.0,Headache,Migraine,Metformin,Pollen,26
+SW066,86.0,"Fatigue, Sore throat, Headache",None,Omeprazole,None known,13
+SW067,5.0,"Fatigue, Diarrhea",None,Amlodipine,Dust,10
+SW068,30.0,Fever,Migraine,Cetirizine,Pollen,11
+SW069,36.0,Sore throat,Asthma,Omeprazole,Peanuts,13
+SW070,87.0,"Nausea, Fever, Cough",Asthma,,Peanuts,9
+SW071,5.0,Joint pain,Thyroid disorder,Metformin,Latex,26
+SW072,41.0,"Joint pain, Dizziness",Diabetes,Amlodipine,Peanuts,7
+SW073,33.0,Diarrhea,Thyroid disorder,Paracetamol,Peanuts,30
+SW074,69.0,"Diarrhea, Skin rash, Fatigue",Asthma,Amlodipine,None known,22
+SW075,43.0,"Nausea, Skin rash, Cough",Migraine,Metformin,Peanuts,10
+SW076,86.0,"Nausea, Abdominal pain",Migraine,Metformin,Peanuts,5
+SW077,25.0,"Skin rash, Abdominal pain",Migraine,Omeprazole,Penicillin,20
+SW078,73.0,"Abdominal pain, Dizziness",None,Paracetamol,Dust,10
+SW079,27.0,"Joint pain, Diarrhea",Migraine,Metformin,Pollen,15
+SW080,57.0,"Fatigue, Dizziness, Body ache",None,None,Latex,6
+SW081,85.0,Sore throat,Heart disease,Omeprazole,Latex,20
+SW082,43.0,Fatigue,Migraine,Metformin,Penicillin,26
+SW083,26.0,Fever,Diabetes,Cetirizine,Pollen,20
+SW084,10.0,"Abdominal pain, Skin rash",Heart disease,Cetirizine,,23
+SW085,50.0,"Abdominal pain, Fatigue",Hypertension,Omeprazole,Latex,1
+SW086,14.0,"Fatigue, Headache",None,Omeprazole,Peanuts,15
+SW087,7.0,"Fatigue, Cough, Body ache",Hypertension,None,Pollen,22
+SW088,68.0,"Joint pain, Nausea, Body ache",Heart disease,None,Latex,29
+SW089,65.0,"Dizziness, Body ache",Hypertension,Omeprazole,Pollen,15
+SW090,34.0,Skin rash,Asthma,None,Peanuts,16
+SW091,81.0,Sore throat,Thyroid disorder,Paracetamol,Latex,10
+SW092,31.0,"Nausea, Diarrhea",Heart disease,Paracetamol,Penicillin,5
+SW093,30.0,"Diarrhea, Headache",Migraine,Cetirizine,None known,14
+SW094,53.0,"Dizziness, Body ache",Thyroid disorder,Paracetamol,Penicillin,27
+SW095,54.0,"Joint pain, Fever",None,None,Peanuts,13
+SW096,62.0,Nausea,Asthma,,Pollen,28
+SW097,54.0,"Diarrhea, Dizziness, Joint pain",,Amlodipine,Penicillin,9
+SW098,56.0,,Asthma,Omeprazole,Latex,26
+SW099,52.0,"Headache, Body ache, Diarrhea",Heart disease,Levothyroxine,None known,30
+SW100,51.0,"Joint pain, Skin rash, Fever",Diabetes,Omeprazole,Pollen,5
