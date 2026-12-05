@@ -1,0 +1,38 @@
+from django.urls import path
+from .views import (
+    GoogleLinkView,
+    GoogleLoginView,
+    InvitationActivateView,
+    InvitationRequestOTPView,
+    InvitationVerifyView,
+    LogoutView,
+    MFAVerifyView,
+    MeView,
+    OTPRequestView,
+    OTPVerifyLoginView,
+    PasswordLoginView,
+    PasswordResetConfirmView,
+    PasswordResetRequestView,
+    PatientRegisterView,
+    PhoneSecondFactorPasswordView,
+    TokenRefreshView,
+)
+
+urlpatterns = [
+    path("otp/request/", OTPRequestView.as_view(), name="auth-otp-request"),
+    path("otp/verify/", OTPVerifyLoginView.as_view(), name="auth-otp-verify"),
+    path("otp/verify-password/", PhoneSecondFactorPasswordView.as_view(), name="auth-otp-verify-password"),
+    path("register/patient/", PatientRegisterView.as_view(), name="auth-register-patient"),
+    path("login/", PasswordLoginView.as_view(), name="auth-password-login"),
+    path("mfa/verify/", MFAVerifyView.as_view(), name="auth-mfa-verify"),
+    path("google/", GoogleLoginView.as_view(), name="auth-google-login"),
+    path("google/link/", GoogleLinkView.as_view(), name="auth-google-link"),
+    path("invitations/verify/", InvitationVerifyView.as_view(), name="auth-invitation-verify"),
+    path("invitations/otp/", InvitationRequestOTPView.as_view(), name="auth-invitation-otp"),
+    path("invitations/activate/", InvitationActivateView.as_view(), name="auth-invitation-activate"),
+    path("password-reset/request/", PasswordResetRequestView.as_view(), name="auth-password-reset-request"),
+    path("password-reset/confirm/", PasswordResetConfirmView.as_view(), name="auth-password-reset-confirm"),
+    path("token/refresh/", TokenRefreshView.as_view(), name="auth-token-refresh"),
+    path("logout/", LogoutView.as_view(), name="auth-logout"),
+    path("me/", MeView.as_view(), name="auth-me"),
+]
