@@ -1,0 +1,902 @@
+[
+    {
+        "patient_id":"SW001",
+        "age":82.0,
+        "symptoms":"Fever",
+        "medical_history":"Migraine",
+        "medicines":"Metformin",
+        "allergies":"Penicillin",
+        "symptom_duration_days":8
+    },
+    {
+        "patient_id":"SW002",
+        "age":18.0,
+        "symptoms":"Cough, Skin rash, Dizziness",
+        "medical_history":"Diabetes",
+        "medicines":"Levothyroxine",
+        "allergies":"Pollen",
+        "symptom_duration_days":2
+    },
+    {
+        "patient_id":"SW003",
+        "age":4.0,
+        "symptoms":"Fatigue",
+        "medical_history":"Hypertension",
+        "medicines":"Not reported",
+        "allergies":"Peanuts",
+        "symptom_duration_days":1
+    },
+    {
+        "patient_id":"SW004",
+        "age":72.0,
+        "symptoms":"Diarrhea",
+        "medical_history":"Migraine",
+        "medicines":"Omeprazole",
+        "allergies":"Peanuts",
+        "symptom_duration_days":14
+    },
+    {
+        "patient_id":"SW005",
+        "age":29.0,
+        "symptoms":"Joint pain, Sore throat",
+        "medical_history":"None",
+        "medicines":"None",
+        "allergies":"None known",
+        "symptom_duration_days":25
+    },
+    {
+        "patient_id":"SW006",
+        "age":21.0,
+        "symptoms":"Abdominal pain, Nausea, Sore throat",
+        "medical_history":"Hypertension",
+        "medicines":"Cetirizine",
+        "allergies":"Dust",
+        "symptom_duration_days":4
+    },
+    {
+        "patient_id":"SW007",
+        "age":47.0,
+        "symptoms":"Cough, Nausea",
+        "medical_history":"None",
+        "medicines":"Metformin",
+        "allergies":"Not reported",
+        "symptom_duration_days":9
+    },
+    {
+        "patient_id":"SW008",
+        "age":6.0,
+        "symptoms":"Body ache, Dizziness, Cough",
+        "medical_history":"Thyroid disorder",
+        "medicines":"Paracetamol",
+        "allergies":"Peanuts",
+        "symptom_duration_days":10
+    },
+    {
+        "patient_id":"SW009",
+        "age":81.0,
+        "symptoms":"Nausea, Joint pain, Fatigue",
+        "medical_history":"Migraine",
+        "medicines":"Paracetamol",
+        "allergies":"Not reported",
+        "symptom_duration_days":22
+    },
+    {
+        "patient_id":"SW010",
+        "age":30.0,
+        "symptoms":"Cough, Fatigue",
+        "medical_history":"None",
+        "medicines":"Paracetamol",
+        "allergies":"Pollen",
+        "symptom_duration_days":9
+    },
+    {
+        "patient_id":"SW011",
+        "age":59.0,
+        "symptoms":"Nausea, Headache, Diarrhea",
+        "medical_history":"Asthma",
+        "medicines":"Not reported",
+        "allergies":"Latex",
+        "symptom_duration_days":9
+    },
+    {
+        "patient_id":"SW012",
+        "age":90.0,
+        "symptoms":"Skin rash, Cough, Joint pain",
+        "medical_history":"Migraine",
+        "medicines":"Cetirizine",
+        "allergies":"Peanuts",
+        "symptom_duration_days":24
+    },
+    {
+        "patient_id":"SW013",
+        "age":32.0,
+        "symptoms":"Body ache",
+        "medical_history":"Thyroid disorder",
+        "medicines":"Metformin",
+        "allergies":"Latex",
+        "symptom_duration_days":23
+    },
+    {
+        "patient_id":"SW014",
+        "age":72.0,
+        "symptoms":"Skin rash",
+        "medical_history":"Asthma",
+        "medicines":"None",
+        "allergies":"None known",
+        "symptom_duration_days":8
+    },
+    {
+        "patient_id":"SW015",
+        "age":5.0,
+        "symptoms":"Abdominal pain, Sore throat",
+        "medical_history":"Diabetes",
+        "medicines":"Cetirizine",
+        "allergies":"Peanuts",
+        "symptom_duration_days":29
+    },
+    {
+        "patient_id":"SW016",
+        "age":41.0,
+        "symptoms":"Skin rash",
+        "medical_history":"Thyroid disorder",
+        "medicines":"Amlodipine",
+        "allergies":"Latex",
+        "symptom_duration_days":15
+    },
+    {
+        "patient_id":"SW017",
+        "age":19.0,
+        "symptoms":"Headache, Fatigue",
+        "medical_history":"Migraine",
+        "medicines":"Levothyroxine",
+        "allergies":"Peanuts",
+        "symptom_duration_days":9
+    },
+    {
+        "patient_id":"SW018",
+        "age":75.0,
+        "symptoms":"Joint pain, Abdominal pain",
+        "medical_history":"Asthma",
+        "medicines":"Cetirizine",
+        "allergies":"Penicillin",
+        "symptom_duration_days":17
+    },
+    {
+        "patient_id":"SW019",
+        "age":64.0,
+        "symptoms":"Fever",
+        "medical_history":"None",
+        "medicines":"Paracetamol",
+        "allergies":"Penicillin",
+        "symptom_duration_days":21
+    },
+    {
+        "patient_id":"SW020",
+        "age":21.0,
+        "symptoms":"Abdominal pain, Joint pain, Cough",
+        "medical_history":"Thyroid disorder",
+        "medicines":"Amlodipine",
+        "allergies":"Peanuts",
+        "symptom_duration_days":15
+    },
+    {
+        "patient_id":"SW021",
+        "age":68.0,
+        "symptoms":"Dizziness, Fever",
+        "medical_history":"Migraine",
+        "medicines":"Omeprazole",
+        "allergies":"None known",
+        "symptom_duration_days":22
+    },
+    {
+        "patient_id":"SW022",
+        "age":69.0,
+        "symptoms":"Skin rash, Nausea",
+        "medical_history":"Diabetes",
+        "medicines":"Metformin",
+        "allergies":"Pollen",
+        "symptom_duration_days":6
+    },
+    {
+        "patient_id":"SW023",
+        "age":59.0,
+        "symptoms":"Diarrhea",
+        "medical_history":"Migraine",
+        "medicines":"Metformin",
+        "allergies":"Peanuts",
+        "symptom_duration_days":25
+    },
+    {
+        "patient_id":"SW024",
+        "age":47.0,
+        "symptoms":"Cough, Skin rash, Sore throat",
+        "medical_history":"None",
+        "medicines":"Omeprazole",
+        "allergies":"Peanuts",
+        "symptom_duration_days":20
+    },
+    {
+        "patient_id":"SW025",
+        "age":26.0,
+        "symptoms":"Nausea",
+        "medical_history":"None",
+        "medicines":"Cetirizine",
+        "allergies":"Peanuts",
+        "symptom_duration_days":25
+    },
+    {
+        "patient_id":"SW026",
+        "age":68.0,
+        "symptoms":"Joint pain",
+        "medical_history":"Asthma",
+        "medicines":"Amlodipine",
+        "allergies":"None known",
+        "symptom_duration_days":4
+    },
+    {
+        "patient_id":"SW027",
+        "age":47.0,
+        "symptoms":"Fatigue, Fever",
+        "medical_history":"Hypertension",
+        "medicines":"Levothyroxine",
+        "allergies":"None known",
+        "symptom_duration_days":3
+    },
+    {
+        "patient_id":"SW028",
+        "age":63.0,
+        "symptoms":"Not reported",
+        "medical_history":"None",
+        "medicines":"Cetirizine",
+        "allergies":"Penicillin",
+        "symptom_duration_days":22
+    },
+    {
+        "patient_id":"SW029",
+        "age":61.0,
+        "symptoms":"Headache, Sore throat, Dizziness",
+        "medical_history":"None",
+        "medicines":"Levothyroxine",
+        "allergies":"Not reported",
+        "symptom_duration_days":7
+    },
+    {
+        "patient_id":"SW030",
+        "age":70.0,
+        "symptoms":"Diarrhea, Fatigue, Sore throat",
+        "medical_history":"Thyroid disorder",
+        "medicines":"Omeprazole",
+        "allergies":"Latex",
+        "symptom_duration_days":12
+    },
+    {
+        "patient_id":"SW031",
+        "age":57.0,
+        "symptoms":"Body ache, Cough, Fatigue",
+        "medical_history":"Hypertension",
+        "medicines":"Paracetamol",
+        "allergies":"Dust",
+        "symptom_duration_days":1
+    },
+    {
+        "patient_id":"SW032",
+        "age":76.0,
+        "symptoms":"Fatigue, Joint pain, Diarrhea",
+        "medical_history":"Diabetes",
+        "medicines":"Paracetamol",
+        "allergies":"Latex",
+        "symptom_duration_days":21
+    },
+    {
+        "patient_id":"SW033",
+        "age":8.0,
+        "symptoms":"Cough",
+        "medical_history":"Not reported",
+        "medicines":"None",
+        "allergies":"Dust",
+        "symptom_duration_days":3
+    },
+    {
+        "patient_id":"SW034",
+        "age":47.0,
+        "symptoms":"Sore throat",
+        "medical_history":"Migraine",
+        "medicines":"Amlodipine",
+        "allergies":"Penicillin",
+        "symptom_duration_days":18
+    },
+    {
+        "patient_id":"SW035",
+        "age":17.0,
+        "symptoms":"Joint pain, Diarrhea, Body ache",
+        "medical_history":"Hypertension",
+        "medicines":"None",
+        "allergies":"Pollen",
+        "symptom_duration_days":26
+    },
+    {
+        "patient_id":"SW036",
+        "age":53.0,
+        "symptoms":"Cough",
+        "medical_history":"Not reported",
+        "medicines":"Omeprazole",
+        "allergies":"Pollen",
+        "symptom_duration_days":12
+    },
+    {
+        "patient_id":"SW037",
+        "age":55.0,
+        "symptoms":"Body ache, Fever",
+        "medical_history":"Migraine",
+        "medicines":"Omeprazole",
+        "allergies":"Latex",
+        "symptom_duration_days":4
+    },
+    {
+        "patient_id":"SW038",
+        "age":8.0,
+        "symptoms":"Diarrhea, Nausea",
+        "medical_history":"None",
+        "medicines":"None",
+        "allergies":"None known",
+        "symptom_duration_days":8
+    },
+    {
+        "patient_id":"SW039",
+        "age":25.0,
+        "symptoms":"Dizziness",
+        "medical_history":"Thyroid disorder",
+        "medicines":"Cetirizine",
+        "allergies":"Pollen",
+        "symptom_duration_days":6
+    },
+    {
+        "patient_id":"SW040",
+        "age":36.0,
+        "symptoms":"Fatigue, Cough",
+        "medical_history":"Thyroid disorder",
+        "medicines":"None",
+        "allergies":"Peanuts",
+        "symptom_duration_days":4
+    },
+    {
+        "patient_id":"SW041",
+        "age":7.0,
+        "symptoms":"Dizziness, Fever, Cough",
+        "medical_history":"None",
+        "medicines":"None",
+        "allergies":"Penicillin",
+        "symptom_duration_days":6
+    },
+    {
+        "patient_id":"SW042",
+        "age":53.0,
+        "symptoms":"Not reported",
+        "medical_history":"None",
+        "medicines":"Amlodipine",
+        "allergies":"None known",
+        "symptom_duration_days":6
+    },
+    {
+        "patient_id":"SW043",
+        "age":49.0,
+        "symptoms":"Abdominal pain",
+        "medical_history":"Asthma",
+        "medicines":"None",
+        "allergies":"Pollen",
+        "symptom_duration_days":10
+    },
+    {
+        "patient_id":"SW044",
+        "age":55.0,
+        "symptoms":"Not reported",
+        "medical_history":"Hypertension",
+        "medicines":"Cetirizine",
+        "allergies":"Dust",
+        "symptom_duration_days":7
+    },
+    {
+        "patient_id":"SW045",
+        "age":8.0,
+        "symptoms":"Diarrhea, Dizziness, Fever",
+        "medical_history":"Migraine",
+        "medicines":"Metformin",
+        "allergies":"Not reported",
+        "symptom_duration_days":2
+    },
+    {
+        "patient_id":"SW046",
+        "age":75.0,
+        "symptoms":"Dizziness, Diarrhea",
+        "medical_history":"Hypertension",
+        "medicines":"Paracetamol",
+        "allergies":"Peanuts",
+        "symptom_duration_days":3
+    },
+    {
+        "patient_id":"SW047",
+        "age":24.0,
+        "symptoms":"Joint pain",
+        "medical_history":"Diabetes",
+        "medicines":"Omeprazole",
+        "allergies":"Penicillin",
+        "symptom_duration_days":13
+    },
+    {
+        "patient_id":"SW048",
+        "age":16.0,
+        "symptoms":"Fatigue, Joint pain, Skin rash",
+        "medical_history":"Diabetes",
+        "medicines":"Levothyroxine",
+        "allergies":"None known",
+        "symptom_duration_days":14
+    },
+    {
+        "patient_id":"SW049",
+        "age":47.0,
+        "symptoms":"Joint pain, Dizziness, Nausea",
+        "medical_history":"Not reported",
+        "medicines":"Cetirizine",
+        "allergies":"Latex",
+        "symptom_duration_days":23
+    },
+    {
+        "patient_id":"SW050",
+        "age":41.0,
+        "symptoms":"Sore throat",
+        "medical_history":"Thyroid disorder",
+        "medicines":"Cetirizine",
+        "allergies":"Latex",
+        "symptom_duration_days":21
+    },
+    {
+        "patient_id":"SW051",
+        "age":39.0,
+        "symptoms":"Nausea, Cough",
+        "medical_history":"Diabetes",
+        "medicines":"Amlodipine",
+        "allergies":"Peanuts",
+        "symptom_duration_days":19
+    },
+    {
+        "patient_id":"SW052",
+        "age":13.0,
+        "symptoms":"Dizziness",
+        "medical_history":"Hypertension",
+        "medicines":"Levothyroxine",
+        "allergies":"Dust",
+        "symptom_duration_days":5
+    },
+    {
+        "patient_id":"SW053",
+        "age":45.0,
+        "symptoms":"Fatigue",
+        "medical_history":"Asthma",
+        "medicines":"Metformin",
+        "allergies":"Penicillin",
+        "symptom_duration_days":15
+    },
+    {
+        "patient_id":"SW054",
+        "age":70.0,
+        "symptoms":"Sore throat, Joint pain, Dizziness",
+        "medical_history":"Not reported",
+        "medicines":"Omeprazole",
+        "allergies":"Peanuts",
+        "symptom_duration_days":10
+    },
+    {
+        "patient_id":"SW055",
+        "age":85.0,
+        "symptoms":"Headache",
+        "medical_history":"Asthma",
+        "medicines":"Paracetamol",
+        "allergies":"None known",
+        "symptom_duration_days":24
+    },
+    {
+        "patient_id":"SW056",
+        "age":71.0,
+        "symptoms":"Sore throat",
+        "medical_history":"Asthma",
+        "medicines":"Levothyroxine",
+        "allergies":"Penicillin",
+        "symptom_duration_days":23
+    },
+    {
+        "patient_id":"SW057",
+        "age":44.0,
+        "symptoms":"Skin rash",
+        "medical_history":"Migraine",
+        "medicines":"None",
+        "allergies":"Dust",
+        "symptom_duration_days":17
+    },
+    {
+        "patient_id":"SW058",
+        "age":63.0,
+        "symptoms":"Fever, Cough",
+        "medical_history":"Migraine",
+        "medicines":"Amlodipine",
+        "allergies":"Dust",
+        "symptom_duration_days":2
+    },
+    {
+        "patient_id":"SW059",
+        "age":1.0,
+        "symptoms":"Not reported",
+        "medical_history":"Asthma",
+        "medicines":"Cetirizine",
+        "allergies":"Latex",
+        "symptom_duration_days":15
+    },
+    {
+        "patient_id":"SW060",
+        "age":47.0,
+        "symptoms":"Abdominal pain, Dizziness, Fever",
+        "medical_history":"Diabetes",
+        "medicines":"Paracetamol",
+        "allergies":"Latex",
+        "symptom_duration_days":29
+    },
+    {
+        "patient_id":"SW061",
+        "age":20.0,
+        "symptoms":"Fever, Nausea, Joint pain",
+        "medical_history":"Heart disease",
+        "medicines":"Not reported",
+        "allergies":"Pollen",
+        "symptom_duration_days":5
+    },
+    {
+        "patient_id":"SW062",
+        "age":6.0,
+        "symptoms":"Nausea, Fever",
+        "medical_history":"Asthma",
+        "medicines":"Cetirizine",
+        "allergies":"Latex",
+        "symptom_duration_days":8
+    },
+    {
+        "patient_id":"SW063",
+        "age":86.0,
+        "symptoms":"Nausea",
+        "medical_history":"None",
+        "medicines":"Levothyroxine",
+        "allergies":"Pollen",
+        "symptom_duration_days":20
+    },
+    {
+        "patient_id":"SW064",
+        "age":20.0,
+        "symptoms":"Headache",
+        "medical_history":"None",
+        "medicines":"None",
+        "allergies":"Penicillin",
+        "symptom_duration_days":29
+    },
+    {
+        "patient_id":"SW065",
+        "age":53.0,
+        "symptoms":"Headache",
+        "medical_history":"Migraine",
+        "medicines":"Metformin",
+        "allergies":"Pollen",
+        "symptom_duration_days":26
+    },
+    {
+        "patient_id":"SW066",
+        "age":86.0,
+        "symptoms":"Fatigue, Sore throat, Headache",
+        "medical_history":"None",
+        "medicines":"Omeprazole",
+        "allergies":"None known",
+        "symptom_duration_days":13
+    },
+    {
+        "patient_id":"SW067",
+        "age":5.0,
+        "symptoms":"Fatigue, Diarrhea",
+        "medical_history":"None",
+        "medicines":"Amlodipine",
+        "allergies":"Dust",
+        "symptom_duration_days":10
+    },
+    {
+        "patient_id":"SW068",
+        "age":30.0,
+        "symptoms":"Fever",
+        "medical_history":"Migraine",
+        "medicines":"Cetirizine",
+        "allergies":"Pollen",
+        "symptom_duration_days":11
+    },
+    {
+        "patient_id":"SW069",
+        "age":36.0,
+        "symptoms":"Sore throat",
+        "medical_history":"Asthma",
+        "medicines":"Omeprazole",
+        "allergies":"Peanuts",
+        "symptom_duration_days":13
+    },
+    {
+        "patient_id":"SW070",
+        "age":87.0,
+        "symptoms":"Nausea, Fever, Cough",
+        "medical_history":"Asthma",
+        "medicines":"Not reported",
+        "allergies":"Peanuts",
+        "symptom_duration_days":9
+    },
+    {
+        "patient_id":"SW071",
+        "age":5.0,
+        "symptoms":"Joint pain",
+        "medical_history":"Thyroid disorder",
+        "medicines":"Metformin",
+        "allergies":"Latex",
+        "symptom_duration_days":26
+    },
+    {
+        "patient_id":"SW072",
+        "age":41.0,
+        "symptoms":"Joint pain, Dizziness",
+        "medical_history":"Diabetes",
+        "medicines":"Amlodipine",
+        "allergies":"Peanuts",
+        "symptom_duration_days":7
+    },
+    {
+        "patient_id":"SW073",
+        "age":33.0,
+        "symptoms":"Diarrhea",
+        "medical_history":"Thyroid disorder",
+        "medicines":"Paracetamol",
+        "allergies":"Peanuts",
+        "symptom_duration_days":30
+    },
+    {
+        "patient_id":"SW074",
+        "age":69.0,
+        "symptoms":"Diarrhea, Skin rash, Fatigue",
+        "medical_history":"Asthma",
+        "medicines":"Amlodipine",
+        "allergies":"None known",
+        "symptom_duration_days":22
+    },
+    {
+        "patient_id":"SW075",
+        "age":43.0,
+        "symptoms":"Nausea, Skin rash, Cough",
+        "medical_history":"Migraine",
+        "medicines":"Metformin",
+        "allergies":"Peanuts",
+        "symptom_duration_days":10
+    },
+    {
+        "patient_id":"SW076",
+        "age":86.0,
+        "symptoms":"Nausea, Abdominal pain",
+        "medical_history":"Migraine",
+        "medicines":"Metformin",
+        "allergies":"Peanuts",
+        "symptom_duration_days":5
+    },
+    {
+        "patient_id":"SW077",
+        "age":25.0,
+        "symptoms":"Skin rash, Abdominal pain",
+        "medical_history":"Migraine",
+        "medicines":"Omeprazole",
+        "allergies":"Penicillin",
+        "symptom_duration_days":20
+    },
+    {
+        "patient_id":"SW078",
+        "age":73.0,
+        "symptoms":"Abdominal pain, Dizziness",
+        "medical_history":"None",
+        "medicines":"Paracetamol",
+        "allergies":"Dust",
+        "symptom_duration_days":10
+    },
+    {
+        "patient_id":"SW079",
+        "age":27.0,
+        "symptoms":"Joint pain, Diarrhea",
+        "medical_history":"Migraine",
+        "medicines":"Metformin",
+        "allergies":"Pollen",
+        "symptom_duration_days":15
+    },
+    {
+        "patient_id":"SW080",
+        "age":57.0,
+        "symptoms":"Fatigue, Dizziness, Body ache",
+        "medical_history":"None",
+        "medicines":"None",
+        "allergies":"Latex",
+        "symptom_duration_days":6
+    },
+    {
+        "patient_id":"SW081",
+        "age":85.0,
+        "symptoms":"Sore throat",
+        "medical_history":"Heart disease",
+        "medicines":"Omeprazole",
+        "allergies":"Latex",
+        "symptom_duration_days":20
+    },
+    {
+        "patient_id":"SW082",
+        "age":43.0,
+        "symptoms":"Fatigue",
+        "medical_history":"Migraine",
+        "medicines":"Metformin",
+        "allergies":"Penicillin",
+        "symptom_duration_days":26
+    },
+    {
+        "patient_id":"SW083",
+        "age":26.0,
+        "symptoms":"Fever",
+        "medical_history":"Diabetes",
+        "medicines":"Cetirizine",
+        "allergies":"Pollen",
+        "symptom_duration_days":20
+    },
+    {
+        "patient_id":"SW084",
+        "age":10.0,
+        "symptoms":"Abdominal pain, Skin rash",
+        "medical_history":"Heart disease",
+        "medicines":"Cetirizine",
+        "allergies":"Not reported",
+        "symptom_duration_days":23
+    },
+    {
+        "patient_id":"SW085",
+        "age":50.0,
+        "symptoms":"Abdominal pain, Fatigue",
+        "medical_history":"Hypertension",
+        "medicines":"Omeprazole",
+        "allergies":"Latex",
+        "symptom_duration_days":1
+    },
+    {
+        "patient_id":"SW086",
+        "age":14.0,
+        "symptoms":"Fatigue, Headache",
+        "medical_history":"None",
+        "medicines":"Omeprazole",
+        "allergies":"Peanuts",
+        "symptom_duration_days":15
+    },
+    {
+        "patient_id":"SW087",
+        "age":7.0,
+        "symptoms":"Fatigue, Cough, Body ache",
+        "medical_history":"Hypertension",
+        "medicines":"None",
+        "allergies":"Pollen",
+        "symptom_duration_days":22
+    },
+    {
+        "patient_id":"SW088",
+        "age":68.0,
+        "symptoms":"Joint pain, Nausea, Body ache",
+        "medical_history":"Heart disease",
+        "medicines":"None",
+        "allergies":"Latex",
+        "symptom_duration_days":29
+    },
+    {
+        "patient_id":"SW089",
+        "age":65.0,
+        "symptoms":"Dizziness, Body ache",
+        "medical_history":"Hypertension",
+        "medicines":"Omeprazole",
+        "allergies":"Pollen",
+        "symptom_duration_days":15
+    },
+    {
+        "patient_id":"SW090",
+        "age":34.0,
+        "symptoms":"Skin rash",
+        "medical_history":"Asthma",
+        "medicines":"None",
+        "allergies":"Peanuts",
+        "symptom_duration_days":16
+    },
+    {
+        "patient_id":"SW091",
+        "age":81.0,
+        "symptoms":"Sore throat",
+        "medical_history":"Thyroid disorder",
+        "medicines":"Paracetamol",
+        "allergies":"Latex",
+        "symptom_duration_days":10
+    },
+    {
+        "patient_id":"SW092",
+        "age":31.0,
+        "symptoms":"Nausea, Diarrhea",
+        "medical_history":"Heart disease",
+        "medicines":"Paracetamol",
+        "allergies":"Penicillin",
+        "symptom_duration_days":5
+    },
+    {
+        "patient_id":"SW093",
+        "age":30.0,
+        "symptoms":"Diarrhea, Headache",
+        "medical_history":"Migraine",
+        "medicines":"Cetirizine",
+        "allergies":"None known",
+        "symptom_duration_days":14
+    },
+    {
+        "patient_id":"SW094",
+        "age":53.0,
+        "symptoms":"Dizziness, Body ache",
+        "medical_history":"Thyroid disorder",
+        "medicines":"Paracetamol",
+        "allergies":"Penicillin",
+        "symptom_duration_days":27
+    },
+    {
+        "patient_id":"SW095",
+        "age":54.0,
+        "symptoms":"Joint pain, Fever",
+        "medical_history":"None",
+        "medicines":"None",
+        "allergies":"Peanuts",
+        "symptom_duration_days":13
+    },
+    {
+        "patient_id":"SW096",
+        "age":62.0,
+        "symptoms":"Nausea",
+        "medical_history":"Asthma",
+        "medicines":"Not reported",
+        "allergies":"Pollen",
+        "symptom_duration_days":28
+    },
+    {
+        "patient_id":"SW097",
+        "age":54.0,
+        "symptoms":"Diarrhea, Dizziness, Joint pain",
+        "medical_history":"Not reported",
+        "medicines":"Amlodipine",
+        "allergies":"Penicillin",
+        "symptom_duration_days":9
+    },
+    {
+        "patient_id":"SW098",
+        "age":56.0,
+        "symptoms":"Not reported",
+        "medical_history":"Asthma",
+        "medicines":"Omeprazole",
+        "allergies":"Latex",
+        "symptom_duration_days":26
+    },
+    {
+        "patient_id":"SW099",
+        "age":52.0,
+        "symptoms":"Headache, Body ache, Diarrhea",
+        "medical_history":"Heart disease",
+        "medicines":"Levothyroxine",
+        "allergies":"None known",
+        "symptom_duration_days":30
+    },
+    {
+        "patient_id":"SW100",
+        "age":51.0,
+        "symptoms":"Joint pain, Skin rash, Fever",
+        "medical_history":"Diabetes",
+        "medicines":"Omeprazole",
+        "allergies":"Pollen",
+        "symptom_duration_days":5
+    }
+]
