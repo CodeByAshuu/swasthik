@@ -1,0 +1,282 @@
+.site-header {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  background: #f8faf9;
+  border-bottom: 1px solid #e6eee9;
+}
+
+.navbar {
+  width: min(100% - 48px, 1200px);
+  min-height: 76px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.navbar__brand {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 10px;
+  color: #003826;
+  text-decoration: none;
+}
+
+.navbar__logo {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.navbar__brand-name {
+  font-family: 'Sora', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3vw, 40px);
+}
+
+.navbar__link {
+  color: #3d4a43;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 120ms ease-out;
+}
+
+.navbar__link:hover,
+.navbar__link:focus-visible {
+  color: #006c4c;
+}
+
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.navbar__action {
+  min-height: 44px;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9999px;
+  background: #5ad2a2;
+  color: #002115;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 120ms ease-out, transform 120ms ease-out;
+}
+
+.navbar__action:hover {
+  background: #82f9c6;
+}
+
+.navbar__action:active {
+  transform: translateY(1px);
+}
+
+.navbar__action--quiet {
+  border: 1px solid #bccac1;
+  background: transparent;
+  cursor: pointer;
+}
+
+.navbar__action--quiet:hover {
+  background: #e6f4ea;
+}
+
+.navbar__role {
+  color: #3d4a43;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.navbar__toggle,
+.navbar__close {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #d5ddd7;
+  border-radius: 10px;
+  background: #fff;
+  color: #002115;
+  cursor: pointer;
+}
+
+.navbar__mobile-layer {
+  display: none;
+}
+
+.navbar a:focus-visible,
+.navbar button:focus-visible,
+.navbar__mobile-panel a:focus-visible,
+.navbar__mobile-panel button:focus-visible {
+  outline: 3px solid #372abf;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .navbar {
+    width: calc(100% - 32px);
+    min-height: 68px;
+    gap: 16px;
+  }
+
+  .navbar__logo {
+    width: 38px;
+    height: 38px;
+  }
+
+  .navbar__brand-name {
+    font-size: 18px;
+  }
+
+  .navbar__links,
+  .navbar__actions {
+    display: none;
+  }
+
+  .navbar__toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+
+  .navbar__mobile-layer {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .navbar__backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgb(0 33 21 / 48%);
+    cursor: default;
+  }
+
+  .navbar__mobile-panel {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 520px);
+    min-height: 0;
+    padding: 18px 22px 28px;
+    overflow-y: auto;
+    border: 1px solid #d5ddd7;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 16px 48px rgb(0 33 21 / 18%);
+    animation: navbar-panel-enter 150ms ease-out both;
+  }
+
+  .navbar__mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 30px;
+  }
+
+  .navbar__close {
+    display: inline-flex;
+    flex: 0 0 auto;
+    border-color: transparent;
+    background: transparent;
+    color: #3d4a43;
+  }
+
+  .navbar__mobile-content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .navbar__section-label {
+    margin: 0 0 8px;
+    color: #6d7a72;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .navbar__mobile-link {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: #171d1a;
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(20px, 5vw, 24px);
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .navbar__mobile-link:hover {
+    color: #006c4c;
+  }
+
+  .navbar__mobile-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 30px;
+  }
+
+  .navbar__mobile-link--button {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+  }
+}
+
+@keyframes navbar-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar__mobile-panel {
+    animation: none;
+  }
+
+  .navbar__link,
+  .navbar__action {
+    transition: none;
+  }
+}
