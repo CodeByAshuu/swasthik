@@ -6,7 +6,7 @@ export default function BrandLogo({ size = "md" }) {
         className={`inline-flex items-center justify-center ${imgSize} rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden shrink-0 p-0.5`}
       >
         <img
-          src="/images/logo2.png"
+          src="/images/logo.png"
           alt="Swasthik logo"
           className="w-full h-full object-contain scale-125"
         />

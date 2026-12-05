@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+import Landing from "./pages/public/Landing.jsx";
 import LoginPage from "./pages/public/LoginPage";
 import HospitalApplyPage from "./pages/public/HospitalApplyPage";
 import ActivateAccountPage from "./pages/public/ActivateAccountPage";
@@ -38,9 +39,10 @@ export default function App() {
     <BrowserRouter>
       <Toaster position="top-right" />
       <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/" element={<Landing />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/hospital-apply" element={<HospitalApplyPage />} />
+        <Route path="/for-hospitals" element={<HospitalApplyPage />} />
         <Route path="/activate" element={<ActivateAccountPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
