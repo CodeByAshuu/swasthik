@@ -1,17 +1,13 @@
-export default function BrandLogo({ size = "md" }) {
-  const imgSize = size === "lg" ? "w-11 h-11" : "w-10 h-10";
+import "../navbar/Navbar.css";
+
+// Same logo markup and classes as the landing page navbar, so size and type match exactly.
+export default function BrandLogo() {
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <span
-        className={`inline-flex items-center justify-center ${imgSize} rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden shrink-0 p-0.5`}
-      >
-        <img
-          src="/images/logo.png"
-          alt="Swasthik logo"
-          className="w-full h-full object-contain scale-125"
-        />
+    <span className="navbar__brand">
+      <span className="navbar__logo-frame" aria-hidden="true">
+        <img src="/images/logo.png" alt="" className="navbar__logo" />
       </span>
-      <span className="font-headline text-title-lg text-on-surface">Swasthik</span>
+      <span className="navbar__brand-name">Swasthik</span>
     </span>
   );
 }

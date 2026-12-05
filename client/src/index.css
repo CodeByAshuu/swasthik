@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #0F5238;
+  /* Primary, surface, outline and type tokens follow the landing page palette (Landing.css --swk-*). */
+  --color-primary: #167D78;
   --color-on-primary: #FFFFFF;
-  --color-primary-container: #2D6A4F;
+  --color-primary-container: #11625E;
   --color-on-primary-container: #FFFFFF;
   --color-secondary: #A23E18;
   --color-on-secondary: #FFFFFF;
@@ -15,37 +16,37 @@
   --color-on-error: #FFFFFF;
   --color-error-container: #FFDAD6;
   --color-on-error-container: #93000A;
-  --color-background: #FBF9F6;
-  --color-on-background: #1B1C1A;
-  --color-surface: #FBF9F6;
-  --color-surface-dim: #DBDAD7;
+  --color-background: #F8F9F7;
+  --color-on-background: #171C20;
+  --color-surface: #F8F9F7;
+  --color-surface-dim: #D5DDE1;
   --color-surface-bright: #FFFFFF;
   --color-surface-container-lowest: #FFFFFF;
-  --color-surface-container-low: #F5F3F0;
-  --color-surface-container: #EFEEEB;
-  --color-surface-container-high: #EAE8E5;
-  --color-surface-container-highest: #E4E2DF;
-  --color-on-surface: #1B1C1A;
-  --color-surface-variant: #DBE5DD;
-  --color-on-surface-variant: #404943;
-  --color-outline: #707973;
-  --color-outline-variant: #BFC9C1;
-  --color-inverse-surface: #30312F;
-  --color-inverse-on-surface: #F2F0ED;
-  --color-inverse-primary: #95D4B3;
+  --color-surface-container-low: #F2F5F4;
+  --color-surface-container: #ECF0EF;
+  --color-surface-container-high: #E6EBEA;
+  --color-surface-container-highest: #DFE5E9;
+  --color-on-surface: #171C20;
+  --color-surface-variant: #EEF6F2;
+  --color-on-surface-variant: #4B5964;
+  --color-outline: #527182;
+  --color-outline-variant: #CBD5DB;
+  --color-inverse-surface: #172F3D;
+  --color-inverse-on-surface: #F8F9F7;
+  --color-inverse-primary: #5AD2A2;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-xl: 22px;
   --radius-full: 9999px;
 
-  --font-display: "Plus Jakarta Sans", sans-serif;
-  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-display: "Manrope", sans-serif;
+  --font-headline: "Manrope", sans-serif;
   --font-title: "Instrument Sans", sans-serif;
   --font-body: "Instrument Sans", sans-serif;
   --font-label: "Instrument Sans", sans-serif;
-  --font-mono: "Source Code Pro", monospace;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --text-display-lg: 40px;
   --text-display-lg--line-height: 48px;
@@ -78,6 +79,14 @@
   --text-mono-md--letter-spacing: 0.5px;
 }
 
+@layer base {
+  /* Landing headings use Manrope 700; explicit font-weight utilities still override this default. */
+  .font-display,
+  .font-headline {
+    font-weight: 700;
+  }
+}
+
 .material-symbols-outlined {
   display: inline-block;
   width: 1em;
@@ -91,7 +100,7 @@
 }
 
 .swasthik-card-shadow {
-  box-shadow: 0 8px 30px -12px rgba(27, 28, 26, 0.08);
+  box-shadow: 0 12px 28px -24px rgb(23 47 61 / 12%);
 }
 
 ::selection {
