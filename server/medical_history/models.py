@@ -44,3 +44,42 @@ class Prescription(models.Model):
 
     class Meta:
         db_table = "sw_prescriptions"
+
+
+class OCRSourceDocument(models.Model):
+    """OCR metadata for an encrypted patient document; extracted text is encrypted at rest."""
+
+    document = models.OneToOneField(
+        "documents.SecureDocument", on_delete=models.CASCADE, primary_key=True, related_name="ocr_source"
+    )
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name="ocr_documents")
+    document_type = models.CharField(max_length=40)
+    encrypted_payload = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "sw_ocr_source_documents"
+
+
+class OCRDraft(models.Model):
+    """Patient-editable OCR draft; field values are encrypted at rest."""
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        VERIFIED = "verified", "Verified"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name="ocr_drafts")
+    documents = models.ManyToManyField("documents.SecureDocument", blank=True, related_name="ocr_drafts")
+    encrypted_fields = models.TextField()
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    verified_at = models.DateTimeField(null=True, blank=True)
+    verified_by = models.ForeignKey(
+        Doctor, on_delete=models.SET_NULL, null=True, blank=True, related_name="verified_ocr_drafts"
+    )
+
+    class Meta:
+        db_table = "sw_ocr_drafts"
+        indexes = [models.Index(fields=["patient", "updated_at"])]

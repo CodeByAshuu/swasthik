@@ -10,6 +10,7 @@ import SuperAdminDashboardPage from "./pages/admin/SuperAdminDashboardPage";
 import HospitalAdminDashboardPage from "./pages/admin/HospitalAdminDashboardPage";
 import DoctorDashboardPage from "./pages/doctor/DashboardPage";
 import PatientDashboardPage from "./pages/patient/DashboardPage";
+import DocumentsPage from "./pages/patient/DocumentsPage.jsx";
 import { api } from "./services/api";
 import { ROLE_DASHBOARD_PATH, useAuthStore } from "./store/authStore";
 
@@ -75,6 +76,14 @@ export default function App() {
           element={
             <RoleProtectedRoute allowedRoles={["PATIENT"]}>
               <PatientDashboardPage />
+            </RoleProtectedRoute>
+          }
+        />
+        <Route
+          path="/ocr"
+          element={
+            <RoleProtectedRoute allowedRoles={["PATIENT", "DOCTOR"]}>
+              <DocumentsPage />
             </RoleProtectedRoute>
           }
         />

@@ -1,0 +1,4 @@
+ocr.sqlite3
+private_documents/
+__pycache__/
+*.py[cod]

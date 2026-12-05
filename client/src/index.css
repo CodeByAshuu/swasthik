@@ -93,3 +93,8 @@
 .swasthik-card-shadow {
   box-shadow: 0 8px 30px -12px rgba(27, 28, 26, 0.08);
 }
+
+::selection {
+  background: #dce8f4;
+  color: #172f3d;
+}

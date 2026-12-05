@@ -10,11 +10,9 @@
 ```text
 swasthik/
 │
-├── frontend/
-│   └── web/                         # React + Vite
+├── client/                          # React + Vite
 │
-├── backend/
-│   └── swasthik/                    # Django + Django REST Framework
+├── server/                          # Django + Django REST Framework
 │
 ├── services/
 │   ├── ai-processing/               # Speech, OCR, NLP and LLM pipeline
@@ -60,12 +58,12 @@ swasthik/
 └── LICENSE
 ```
 
-## 2. Frontend — `frontend/web/`
+## 2. Frontend — `client/`
 
 **Stack:** React, Vite,  Tailwind CSS, React Router, Axios and TanStack Query.
 
 ```text
-frontend/web/
+client/
 ├── public/
 │   ├── images/
 │   ├── icons/
@@ -170,14 +168,14 @@ frontend/web/
 
 Initial UI language scope: **Hindi and English only**.
 
-## 3. Backend — `backend/swasthik/`
+## 3. Backend — `server/`
 
 **Stack:** Python, Django, Django REST Framework, PostgreSQL and Django ORM.
 
 Django provides the ORM, authentication foundation, admin utilities and built-in database migrations. DRF provides API views, serializers, permissions and REST responses. **SQLAlchemy, Alembic and FastAPI are not part of this selected stack.**
 
 ```text
-backend/swasthik/
+server/
 │
 ├── manage.py
 ├── config/
