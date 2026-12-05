@@ -12,7 +12,7 @@ from documents.models import SecureDocument
 from documents.views import validate_and_store_uploaded_document
 from encounters.models import Encounter
 
-from .models import ConsultationRecord, Prescription
+from .models import ConsultationRecord, OCRDraft, Prescription
 
 
 class PrescriptionItemSerializer(serializers.Serializer):
@@ -159,6 +159,10 @@ class DoctorEncounterRecordView(APIView):
                         "created_at": d.created_at.isoformat(),
                     }
                     for d in patient_docs
+                ],
+                "ocr_drafts": [
+                    {"id": str(draft.id), "status": draft.status, "updated_at": draft.updated_at.isoformat()}
+                    for draft in OCRDraft.objects.filter(patient=enc.patient).order_by("-updated_at")
                 ],
             }
         )

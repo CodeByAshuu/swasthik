@@ -3,10 +3,10 @@ import { ArrowRight, Menu, X } from 'lucide-react'
 import './Navbar.css'
 
 const publicLinks = [
-  { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
+  { label: 'Home', href: '/#home' },
+  { label: 'About', href: '/#about' },
   { label: 'How it works', href: '/#how-it-works' },
-  { label: 'Help', href: '/help' },
+  { label: 'Help', href: '/#help' },
 ]
 
 const roleLinks = {
@@ -102,17 +102,39 @@ function Navbar({ role, onLogout }) {
 
   const closeMenu = () => setMenuOpen(false)
 
+  const handleLinkClick = (event, href) => {
+    closeMenu()
+    if (!href.startsWith('/#')) return
+
+    const targetId = href.slice(2)
+    const targetElement = document.getElementById(targetId)
+    if (!targetElement) return
+
+    event.preventDefault()
+    window.history.replaceState(null, '', href)
+    window.requestAnimationFrame(() => {
+      targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }
+
   return (
     <header className="site-header">
       <div className="navbar">
         <a className="navbar__brand" href="/" aria-label="Swasthik home" onClick={closeMenu}>
-          <img src="/images/logo.png" alt="" className="navbar__logo" />
+          <span className="navbar__logo-frame" aria-hidden="true">
+            <img src="/images/logo.png" alt="" className="navbar__logo" />
+          </span>
           <span className="navbar__brand-name">Swasthik</span>
         </a>
 
         <nav className="navbar__links" aria-label="Main navigation">
           {links.map((link) => (
-            <a className="navbar__link" href={link.href} key={link.href}>
+            <a
+              className="navbar__link"
+              href={link.href}
+              key={link.href}
+              onClick={(event) => handleLinkClick(event, link.href)}
+            >
               {link.label}
             </a>
           ))}
@@ -167,7 +189,9 @@ function Navbar({ role, onLogout }) {
           >
             <div className="navbar__mobile-header">
               <a className="navbar__brand" href="/" aria-label="Swasthik home" onClick={closeMenu}>
-                <img src="/images/logo.png" alt="" className="navbar__logo" />
+                <span className="navbar__logo-frame" aria-hidden="true">
+                  <img src="/images/logo.png" alt="" className="navbar__logo" />
+                </span>
                 <span className="navbar__brand-name">Swasthik</span>
               </a>
               <button
@@ -183,7 +207,12 @@ function Navbar({ role, onLogout }) {
             <div className="navbar__mobile-content">
               <span className="navbar__section-label">{roleKey ? displayRole : 'Personal'}</span>
               {links.map((link, index) => (
-                <a className="navbar__mobile-link" href={link.href} key={link.href} onClick={closeMenu}>
+                <a
+                  className="navbar__mobile-link"
+                  href={link.href}
+                  key={link.href}
+                  onClick={(event) => handleLinkClick(event, link.href)}
+                >
                   {link.label}
                   {roleKey && index === 0 ? <ArrowRight aria-hidden="true" size={18} /> : null}
                 </a>

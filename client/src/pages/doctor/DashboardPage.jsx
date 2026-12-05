@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import PortalShell from "../../components/common/PortalShell";
 import PrivateDocumentModal from "../../components/common/PrivateDocumentModal";
@@ -261,6 +262,26 @@ export default function DoctorDashboardPage() {
                         <span className="material-symbols-outlined text-title-md text-primary">lock</span>
                         <span className="truncate">{doc.original_filename}</span>
                       </button>
+                    ))
+                  )}
+                </div>
+
+                <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 flex flex-col gap-2">
+                  <h3 className="font-headline text-title-md">Patient OCR Drafts</h3>
+                  {(encounterDetail.ocr_drafts || []).length === 0 ? (
+                    <p className="text-label-md text-on-surface-variant">No OCR drafts from this patient.</p>
+                  ) : (
+                    encounterDetail.ocr_drafts.map((draft) => (
+                      <Link
+                        key={draft.id}
+                        to={`/ocr?draft=${draft.id}`}
+                        className="flex items-center gap-1.5 p-2 rounded-md bg-surface-container-low border border-outline-variant text-left text-label-md"
+                      >
+                        <span className="material-symbols-outlined text-title-md text-primary">document_scanner</span>
+                        <span className="truncate">
+                          {draft.status === "verified" ? "Verified" : "Needs review"} • {new Date(draft.updated_at).toLocaleDateString()}
+                        </span>
+                      </Link>
                     ))
                   )}
                 </div>

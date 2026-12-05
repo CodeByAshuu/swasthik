@@ -53,6 +53,14 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # Editor and operating system files
+/.agent/
+/.agents/
+/.claude/
+/.cursor/
+/.devin/
+/.gemini/
+/.kiro/
+/.opencode/
 .vscode/*
 !.vscode/extensions.json
 .idea/

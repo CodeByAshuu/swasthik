@@ -2,66 +2,60 @@ import { useEffect, useRef, useState } from 'react'
 import {
   Activity,
   ArrowRight,
-  BadgeCheck,
   Building2,
-  CalendarClock,
-  Check,
   CheckCircle2,
   ClipboardCheck,
   Clock,
-  FileSpreadsheet,
-  FileText,
   Fingerprint,
-  HeartHandshake,
   HeartPulse,
   Info,
   KeyRound,
   Languages,
-  ListChecks,
   Lock,
-  MessageCircle,
   Mic,
   PhoneCall,
-  ScanText,
-  Shield,
   ShieldCheck,
   ShieldOff,
   Signal,
   Smartphone,
-  Sparkles,
-  Stethoscope,
   UserCheck,
   UserRound,
 } from 'lucide-react'
 import Navbar from '../../components/navbar/Navbar'
 import './Landing.css'
 
-const workflowSteps = [
+const heroCollection = [
   {
-    number: '01',
-    title: 'Sign in securely',
-    description: 'Verify your registered mobile number with a one-time code.',
-    Icon: Smartphone,
+    id: 'digitise',
+    label: 'Prescriptions & Labs',
+    title: 'Medical document digitisation',
+    tone: 'blue',
+    image: '/images/feature-doc-scan.jpg',
+    alt: 'Neat medical folder, prescription pad, and pen on a soft clinical blue surface',
   },
   {
-    number: '02',
-    title: 'Choose what to share',
-    description: 'Review why your information is needed and give consent for this visit.',
-    Icon: ClipboardCheck,
+    id: 'bilingual',
+    label: 'Bilingual intake',
+    title: 'Hindi and English history',
+    tone: 'beige',
+    image: '/images/feature-history-notes.jpg',
+    alt: 'Sculptural 3D Hindi letter अ and English letter A side by side on a warm sand background',
   },
   {
-    number: '03',
-    title: 'Tell your story',
-    description:
-      'Answer guided questions in Hindi or English and add relevant prescriptions or reports.',
-    Icon: MessageCircle,
+    id: 'voice',
+    label: 'Guided voice',
+    title: 'Voice-based case-taking',
+    tone: 'sage',
+    image: '/images/feature-voice-intake.jpg',
+    alt: 'Hands holding a smartphone calmly against a soft sage green background',
   },
   {
-    number: '04',
-    title: 'Prepare for your visit',
-    description:
-      'Your assigned doctor reviews the information you chose to share before your consultation.',
-    Icon: Stethoscope,
+    id: 'doctor',
+    label: 'Clinician review',
+    title: 'Doctor-verified summaries',
+    tone: 'lavender',
+    image: '/images/feature-doctor-review.jpg',
+    alt: 'Minimal clinical clipboard, silver pen, and stethoscope on a soft lavender background',
   },
 ]
 
@@ -104,23 +98,37 @@ const timelineEntries = [
 const securityPrinciples = [
   {
     title: 'Patient consent',
-    description: 'You approve every share with a one-time consent confirmation.',
-    Icon: Fingerprint,
+    description: 'Approve every share with a one-time confirmation.',
   },
   {
     title: 'Doctor-specific access',
-    description: 'Only the doctor you choose can view your summary, for a limited time.',
-    Icon: UserCheck,
+    description: 'Only your assigned doctor views the summary, for a limited time.',
   },
   {
-    title: 'Secure medical records',
-    description: 'Reports and voice notes are encrypted and stored safely.',
-    Icon: Lock,
+    title: 'Private storage',
+    description: 'Reports and voice notes stay encrypted without public links.',
   },
   {
     title: 'Access monitoring',
-    description: 'See a clear log of who viewed your record and revoke access anytime.',
-    Icon: Activity,
+    description: 'Review who viewed your record and revoke access anytime.',
+  },
+]
+
+const helpTopics = [
+  {
+    question: 'How do I prepare records before my hospital visit?',
+    answer:
+      'Keep your recent prescriptions, lab slips, allergy notes, and ongoing medicines ready in Hindi or English before you meet your OPD doctor.',
+  },
+  {
+    question: 'Who can view my shared medical summary?',
+    answer:
+      'Only your assigned clinician for the active encounter can review the summary after your one-time confirmation, and you can revoke access anytime.',
+  },
+  {
+    question: 'Does Swasthik work on basic smartphones and slow networks?',
+    answer:
+      'Yes. Pages are built for readable Hindi and English text on low-bandwidth 2G/3G mobile connections.',
   },
 ]
 
@@ -141,23 +149,6 @@ const portalOptions = [
       { label: 'Patient ID 789874927', icon: KeyRound, mono: true },
     ],
     boundaryNote: 'Manage your own history and grant or revoke encounter consent.',
-  },
-  {
-    id: 'doctor',
-    variant: 'doctor',
-    eyebrow: 'For Clinicians & Staff',
-    title: 'Doctor Login',
-    description:
-      'Verified doctors and clinic staff can sign in to review patient-approved summaries and digitised reports.',
-    cta: 'Doctor Portal Sign In',
-    placeholderRoute: '/login?portal=doctor',
-    Icon: Stethoscope,
-    visualTitle: 'Hospital-provisioned sign-in',
-    visualItems: [
-      { label: 'Doctor ID + Password', icon: KeyRound },
-      { label: 'Linked Google sign-in', icon: ShieldCheck },
-    ],
-    boundaryNote: 'Access is limited to your hospital and patient-consented encounters.',
   },
   {
     id: 'organization',
@@ -203,7 +194,7 @@ function useSectionReveal() {
           }
         }
       },
-      { threshold: 0.01, rootMargin: '0px 0px 40px 0px' },
+      { threshold: 0.01, rootMargin: '0px 0px 240px 0px' },
     )
 
     observer.observe(node)
@@ -214,10 +205,11 @@ function useSectionReveal() {
 }
 
 function Landing() {
-  const [featuresRef, featuresVisible] = useSectionReveal()
+  const [workflowRef, workflowVisible] = useSectionReveal()
   const [privacyRef, privacyVisible] = useSectionReveal()
-  const [loginRef, loginVisible] = useSectionReveal()
   const [aboutRef, aboutVisible] = useSectionReveal()
+  const [loginRef, loginVisible] = useSectionReveal()
+  const [helpRef, helpVisible] = useSectionReveal()
 
   const [previewLang, setPreviewLang] = useState('en')
   const [voiceLang, setVoiceLang] = useState('hi')
@@ -225,23 +217,40 @@ function Landing() {
   const [selectedPlaceholder, setSelectedPlaceholder] = useState(null)
   const [termsNoticeOpen, setTermsNoticeOpen] = useState(false)
 
+  useEffect(() => {
+    const pathToSection = {
+      '/about': 'about',
+      '/how-it-works': 'how-it-works',
+      '/help': 'help',
+    }
+    const hashId = window.location.hash ? window.location.hash.slice(1) : ''
+    const targetId = hashId || pathToSection[window.location.pathname]
+    if (!targetId) return
+
+    const target = document.getElementById(targetId)
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [])
+
   const activeSample = bilingualSample[previewLang]
 
   return (
-    <div className="landing-page">
+    <div className="landing-page" id="home">
       <Navbar />
 
       <main>
-        {/* 1. Existing Hero Section */}
+        {/* 1 & 2. Centered Editorial Hero + 4-Card Pastel Collection (Ref 1 & Ref 4) */}
         <section className="landing-hero" aria-labelledby="landing-heading">
-          <div className="landing-hero__panel">
-            <p className="landing-hero__eyebrow">YOUR HEALTH. YOUR HISTORY. YOUR CONTROL.</p>
-            <h1 id="landing-heading">Better care starts with knowing your story.</h1>
+          <div className="landing-hero__intro">
+            <h1 id="landing-heading">
+              Better care starts with{' '}
+              <span className="landing-hero__emphasis">knowing your story.</span>
+            </h1>
             <p className="landing-hero__description">
-              Keep your medical history and reports in one place. Share them with your doctor,
-              with your consent.
+              Keep your medical history and reports in one place. Share them with your doctor, with
+              your consent.
             </p>
-
             <div className="landing-hero__actions">
               <a className="landing-hero__primary-action" href="/login">
                 Get Started
@@ -249,230 +258,192 @@ function Landing() {
               </a>
               <a className="landing-hero__secondary-action" href="/for-hospitals">
                 For Hospitals
-                <ArrowRight aria-hidden="true" size={18} />
+                <ArrowRight aria-hidden="true" size={17} />
               </a>
             </div>
+          </div>
 
-            <p className="landing-hero__tagline">
-              Your health history, organised and in your control.
-            </p>
+          <div className="swk-showcase" id="features" aria-label="Swasthik core capabilities">
+            <div className="swk-showcase__bar">
+              <h2 className="swk-showcase__label">Core capabilities</h2>
+              <p className="swk-showcase__note">
+                Your health. Your history. Your control, built for Indian OPD visits.
+              </p>
+            </div>
+
+            <div className="swk-showcase__grid">
+              {heroCollection.map((card, index) => (
+                <article
+                  className={`swk-visual-card swk-visual-card--${card.tone} ${
+                    index % 2 === 1 ? 'swk-visual-card--offset' : ''
+                  }`}
+                  key={card.id}
+                >
+                  <div className="swk-visual-card__head">
+                    <span className="swk-visual-card__tag">{card.label}</span>
+                    <h3>{card.title}</h3>
+                  </div>
+
+                  <div className="swk-visual-card__media">
+                    <img src={card.image} alt={card.alt} loading="eager" />
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* Existing How It Works Section */}
+        {/* 3. Spacious 2x2 Editorial Feature & Workflow Grid (Ref 2) */}
         <section
-          className="how-it-works"
+          ref={workflowRef}
+          className="swk-section swk-section--ivory swk-editorial"
           id="how-it-works"
           aria-labelledby="how-it-works-heading"
         >
-          <div className="how-it-works__inner">
-            <header className="how-it-works__header">
-              <h2 id="how-it-works-heading">How It Works</h2>
-              <p>Four simple steps to share your health details before you meet the doctor.</p>
-            </header>
-
-            <ol className="how-it-works__steps">
-              {workflowSteps.map(({ number, title, description, Icon }) => (
-                <li className="how-step" key={number}>
-                  <div className="how-step__top">
-                    <span className="how-step__icon">
-                      <Icon aria-hidden="true" size={21} strokeWidth={1.8} />
-                    </span>
-                    <span className="how-step__number">{number}</span>
-                  </div>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* 2. Key Features Section */}
-        <section
-          ref={featuresRef}
-          className="swk-section swk-section--ivory swk-features"
-          id="features"
-          aria-labelledby="features-heading"
-        >
-          <div className={`swk-container swk-reveal ${featuresVisible ? 'is-visible' : ''}`}>
+          <div className={`swk-container swk-reveal ${workflowVisible ? 'is-visible' : ''}`}>
             <header className="swk-section-header">
-              <p className="swk-eyebrow">
-                <Sparkles size={14} aria-hidden="true" />
-                Core Capabilities
-              </p>
-              <h2 className="swk-heading" id="features-heading">
-                Everything you need for a clearer health history.
+              <h2 className="swk-heading" id="how-it-works-heading">
+                How Swasthik works before every visit.
               </h2>
               <p className="swk-lead">
-                Designed to be simple for patients and families, even on basic smartphones and slow
-                networks.
+                Four clear steps to prepare your history in Hindi or English on basic smartphones and
+                low-bandwidth networks.
               </p>
             </header>
 
-            <div className="swk-bento">
-              {/* Dominant Feature: Voice-based case-taking */}
-              <article className="swk-bento-card swk-bento-card--voice">
-                <div className="swk-bento-card__head">
-                  <span className="swk-feature-icon swk-feature-icon--teal" aria-hidden="true">
-                    <Mic size={22} strokeWidth={1.9} />
-                  </span>
-                  <div className="swk-lang-switch" role="group" aria-label="Voice language preview">
-                    <button
-                      type="button"
-                      className={`swk-lang-chip ${voiceLang === 'hi' ? 'is-active' : ''}`}
-                      onClick={() => setVoiceLang('hi')}
-                      aria-pressed={voiceLang === 'hi'}
-                    >
-                      हिन्दी
-                    </button>
-                    <button
-                      type="button"
-                      className={`swk-lang-chip ${voiceLang === 'en' ? 'is-active' : ''}`}
-                      onClick={() => setVoiceLang('en')}
-                      aria-pressed={voiceLang === 'en'}
-                    >
-                      English
-                    </button>
-                  </div>
-                </div>
-
-                <div className="swk-bento-card__copy">
-                  <h3>Voice-based case-taking</h3>
-                  <p>Speak naturally instead of typing long medical forms.</p>
-                </div>
-
-                <div className="swk-voice-stage" aria-hidden="true">
-                  <div className="swk-voice-stage__top">
-                    <span className="swk-voice-mic-pulse">
-                      <Mic size={16} />
-                    </span>
-                    <div className="swk-waveform">
-                      {waveformBars.map((height, index) => (
-                        <span
-                          key={index}
-                          className="swk-waveform__bar"
-                          style={{
-                            '--bar-height': `${height}%`,
-                            '--bar-delay': `${(index % 6) * 140}ms`,
-                          }}
-                        />
-                      ))}
+            <div className="swk-editorial-grid">
+              {/* Panel 01: Sign in securely */}
+              <article className="swk-editorial-panel">
+                <div className="swk-editorial-panel__visual">
+                  <div className="swk-otp-demo" aria-hidden="true">
+                    <div className="swk-otp-demo__row">
+                      <Smartphone size={16} />
+                      <span>Registered mobile + OTP</span>
                     </div>
-                    <span className="swk-voice-badge">
-                      {voiceLang === 'hi' ? 'हिन्दी • Voice' : 'EN • Voice'}
-                    </span>
+                    <div className="swk-otp-demo__digits swk-mono">
+                      <span>4</span>
+                      <span>8</span>
+                      <span>2</span>
+                      <span>9</span>
+                      <span>1</span>
+                      <span>6</span>
+                    </div>
+                    <span className="swk-otp-demo__status">Verified session • Patient ID linked</span>
                   </div>
+                </div>
+                <div className="swk-editorial-panel__copy">
+                  <h3>
+                    <span className="swk-editorial-step">01</span> Sign in securely
+                  </h3>
+                  <p>Verify your registered mobile number with a one-time code.</p>
+                </div>
+              </article>
 
-                  <div className="swk-voice-transcript">
+              {/* Panel 02: Choose what to share + Bilingual preview */}
+              <article className="swk-editorial-panel">
+                <div className="swk-editorial-panel__visual">
+                  <div className="swk-bilingual-stage">
+                    <div className="swk-bilingual-stage__head">
+                      <span className="swk-bilingual-indicator">{activeSample.pill}</span>
+                      <div
+                        className="swk-bilingual-box__toggle"
+                        role="group"
+                        aria-label="Switch preview language"
+                      >
+                        <button
+                          type="button"
+                          className={previewLang === 'en' ? 'is-selected' : ''}
+                          onClick={() => setPreviewLang('en')}
+                          aria-pressed={previewLang === 'en'}
+                        >
+                          English
+                        </button>
+                        <button
+                          type="button"
+                          className={previewLang === 'hi' ? 'is-selected' : ''}
+                          onClick={() => setPreviewLang('hi')}
+                          aria-pressed={previewLang === 'hi'}
+                        >
+                          हिन्दी
+                        </button>
+                      </div>
+                    </div>
+                    <span className="swk-bilingual-box__label">{activeSample.prompt}</span>
+                    <p className="swk-bilingual-box__text">{activeSample.note}</p>
+                  </div>
+                </div>
+                <div className="swk-editorial-panel__copy">
+                  <h3>
+                    <span className="swk-editorial-step">02</span> Choose what to share
+                  </h3>
+                  <p>Review why your information is needed in Hindi or English and give consent.</p>
+                </div>
+              </article>
+
+              {/* Panel 03: Tell your story + Voice preview */}
+              <article className="swk-editorial-panel">
+                <div className="swk-editorial-panel__visual">
+                  <div className="swk-voice-panel">
+                    <div className="swk-voice-panel__head">
+                      <span className="swk-voice-badge">
+                        {voiceLang === 'hi' ? 'हिन्दी • Voice' : 'EN • Voice'}
+                      </span>
+                      <div className="swk-lang-switch" role="group" aria-label="Voice language preview">
+                        <button
+                          type="button"
+                          className={`swk-lang-chip ${voiceLang === 'hi' ? 'is-active' : ''}`}
+                          onClick={() => setVoiceLang('hi')}
+                          aria-pressed={voiceLang === 'hi'}
+                        >
+                          हिन्दी
+                        </button>
+                        <button
+                          type="button"
+                          className={`swk-lang-chip ${voiceLang === 'en' ? 'is-active' : ''}`}
+                          onClick={() => setVoiceLang('en')}
+                          aria-pressed={voiceLang === 'en'}
+                        >
+                          English
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="swk-voice-stage__top" aria-hidden="true">
+                      <span className="swk-voice-mic-pulse">
+                        <Mic size={16} />
+                      </span>
+                      <div className="swk-waveform">
+                        {waveformBars.map((height, index) => (
+                          <span
+                            key={index}
+                            className="swk-waveform__bar"
+                            style={{
+                              '--bar-height': `${height}%`,
+                              '--bar-delay': `${(index % 6) * 140}ms`,
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
                     <p className="swk-voice-transcript__quote">
                       {voiceLang === 'hi'
                         ? '“पिछले तीन दिन से हल्का बुखार है और रात में खांसी बढ़ जाती है।”'
                         : '“I have had a mild fever for three days, and the cough worsens at night.”'}
                     </p>
-                    <div className="swk-voice-tags">
-                      <span>
-                        {voiceLang === 'hi' ? 'लक्षण: बुखार, खांसी' : 'Symptoms: Fever, Cough'}
-                      </span>
-                      <span>{voiceLang === 'hi' ? 'अवधि: 3 दिन' : 'Duration: 3 days'}</span>
-                      <span>
-                        {voiceLang === 'hi' ? 'OPD परामर्श से पहले सहेजा गया' : 'Saved before OPD visit'}
-                      </span>
-                    </div>
                   </div>
+                </div>
+                <div className="swk-editorial-panel__copy">
+                  <h3>
+                    <span className="swk-editorial-step">03</span> Tell your story
+                  </h3>
+                  <p>Speak naturally or answer guided questions, and add past prescriptions.</p>
                 </div>
               </article>
 
-              {/* Hindi and English support */}
-              <article className="swk-bento-card swk-bento-card--language">
-                <div className="swk-bento-card__head">
-                  <span className="swk-feature-icon swk-feature-icon--mint" aria-hidden="true">
-                    <Languages size={20} strokeWidth={1.9} />
-                  </span>
-                  <span className="swk-bilingual-indicator">{activeSample.pill}</span>
-                </div>
-
-                <div className="swk-bento-card__copy">
-                  <h3>Hindi and English support</h3>
-                  <p>Switch languages anytime while reading or speaking.</p>
-                </div>
-
-                <div className="swk-bilingual-box">
-                  <div
-                    className="swk-bilingual-box__toggle"
-                    role="group"
-                    aria-label="Switch preview language"
-                  >
-                    <button
-                      type="button"
-                      className={previewLang === 'en' ? 'is-selected' : ''}
-                      onClick={() => setPreviewLang('en')}
-                      aria-pressed={previewLang === 'en'}
-                    >
-                      English
-                    </button>
-                    <button
-                      type="button"
-                      className={previewLang === 'hi' ? 'is-selected' : ''}
-                      onClick={() => setPreviewLang('hi')}
-                      aria-pressed={previewLang === 'hi'}
-                    >
-                      हिन्दी
-                    </button>
-                  </div>
-                  <div className="swk-bilingual-box__preview">
-                    <span className="swk-bilingual-box__label">{activeSample.prompt}</span>
-                    <p>{activeSample.note}</p>
-                  </div>
-                </div>
-              </article>
-
-              {/* Medical document digitisation */}
-              <article className="swk-bento-card swk-bento-card--digitise">
-                <div className="swk-bento-card__head">
-                  <span className="swk-feature-icon swk-feature-icon--ivory" aria-hidden="true">
-                    <ScanText size={20} strokeWidth={1.9} />
-                  </span>
-                  <span className="swk-mini-pill">Prescriptions &amp; Labs</span>
-                </div>
-
-                <div className="swk-bento-card__copy">
-                  <h3>Medical document digitisation</h3>
-                  <p>Convert paper prescriptions and lab reports into readable text.</p>
-                </div>
-
-                <div className="swk-doc-transform" aria-hidden="true">
-                  <div className="swk-doc-paper">
-                    <div className="swk-doc-paper__top">
-                      <FileText size={13} />
-                      <span>Paper Rx</span>
-                    </div>
-                    <span className="swk-doc-line swk-doc-line--long" />
-                    <span className="swk-doc-line swk-doc-line--mid" />
-                    <span className="swk-doc-line swk-doc-line--short" />
-                  </div>
-
-                  <div className="swk-doc-scan-arrow" />
-
-                  <div className="swk-doc-digital">
-                    <span className="swk-doc-digital__tag">Draft • Needs doctor review</span>
-                    <p>Paracetamol 500mg • Twice daily</p>
-                    <p className="swk-doc-digital__sub">Haemoglobin: 12.4 g/dL</p>
-                  </div>
-                </div>
-              </article>
-
-              {/* Medical history timeline */}
-              <article className="swk-bento-card swk-bento-card--timeline">
-                <div className="swk-card-split">
-                  <div className="swk-card-split__text">
-                    <span className="swk-feature-icon swk-feature-icon--mint" aria-hidden="true">
-                      <CalendarClock size={20} strokeWidth={1.9} />
-                    </span>
-                    <h3>Medical history timeline</h3>
-                    <p>Keep past visits, allergies, and medicines in date order.</p>
-                  </div>
-
+              {/* Panel 04: Prepare for your visit + Chronological Timeline */}
+              <article className="swk-editorial-panel">
+                <div className="swk-editorial-panel__visual">
                   <ol className="swk-mini-timeline" aria-label="Sample chronological history preview">
                     {timelineEntries.map((item) => (
                       <li className="swk-mini-timeline__item" key={item.date}>
@@ -489,130 +460,92 @@ function Landing() {
                     ))}
                   </ol>
                 </div>
-              </article>
-
-              {/* Doctor-verified summaries */}
-              <article className="swk-bento-card swk-bento-card--verified">
-                <div className="swk-card-split">
-                  <div className="swk-card-split__text">
-                    <span className="swk-feature-icon swk-feature-icon--navy" aria-hidden="true">
-                      <BadgeCheck size={20} strokeWidth={1.9} />
-                    </span>
-                    <h3>Doctor-verified summaries</h3>
-                    <p>Doctors can review and confirm key notes during your visit.</p>
-                  </div>
-
-                  <div className="swk-verified-preview" aria-hidden="true">
-                    <div className="swk-verified-preview__header">
-                      <span className="swk-verified-badge">
-                        <Check size={13} strokeWidth={2.5} />
-                        Confirmed in consultation
-                      </span>
-                      <span className="swk-verified-time">OPD Visit</span>
-                    </div>
-                    <div className="swk-verified-preview__rows">
-                      <div className="swk-verified-row">
-                        <span className="swk-verified-dot" />
-                        <span>Patient notes &amp; draft summary kept distinct</span>
-                      </div>
-                      <div className="swk-verified-row">
-                        <span className="swk-verified-dot" />
-                        <span>Doctor edits &amp; confirms final visit record</span>
-                      </div>
-                    </div>
-                    <div className="swk-verified-preview__footer">
-                      <span>Supports care • Never replaces doctors</span>
-                      <BadgeCheck size={16} className="swk-verified-seal" />
-                    </div>
-                  </div>
+                <div className="swk-editorial-panel__copy">
+                  <h3>
+                    <span className="swk-editorial-step">04</span> Prepare for your visit
+                  </h3>
+                  <p>
+                    Your assigned doctor reviews the organised summary you chose to share before
+                    consultation.
+                  </p>
                 </div>
               </article>
             </div>
           </div>
         </section>
 
-        {/* 3. Privacy and Security Section */}
+        {/* 4. Immersive Asymmetric Split Section (Ref 5) - Consent & Privacy */}
         <section
           ref={privacyRef}
-          className="swk-section swk-section--navy swk-privacy"
+          className="swk-section swk-section--blue-panel swk-privacy"
           id="privacy"
           aria-labelledby="privacy-heading"
         >
-          <div className="swk-privacy__glow" aria-hidden="true" />
-
           <div className={`swk-container swk-reveal ${privacyVisible ? 'is-visible' : ''}`}>
-            <div className="swk-privacy__grid">
-              <div className="swk-privacy__copy">
-                <p className="swk-eyebrow">
-                  <Shield size={14} aria-hidden="true" />
-                  Consent &amp; Privacy
-                </p>
+            <div className="swk-split-banner">
+              <div className="swk-split-banner__copy">
                 <h2 className="swk-heading" id="privacy-heading">
                   Your health records. Your control.
                 </h2>
                 <p className="swk-lead">
-                  Your health records belong to you. Nothing is shared with any clinic without your
-                  permission.
+                  Nothing is shared with any clinic without your active permission. Records stay
+                  isolated by hospital and encounter, accessible only through time-limited private
+                  downloads.
                 </p>
 
-                <div className="swk-privacy__control-note">
-                  <span className="swk-privacy__note-icon" aria-hidden="true">
-                    <ShieldCheck size={20} />
-                  </span>
-                  <div>
-                    <strong>Consent, assignment &amp; hospital boundaries</strong>
-                    <p>
-                      Records are isolated by hospital and encounter. Even with a Patient ID, only
-                      the doctor assigned to your visit—with your active consent—can view shared
-                      files through time-limited private downloads.
-                    </p>
-                  </div>
-                </div>
+                <ul className="swk-check-list" aria-label="Privacy and security principles">
+                  {securityPrinciples.map((item) => (
+                    <li key={item.title}>
+                      <CheckCircle2 size={18} aria-hidden="true" />
+                      <div>
+                        <strong>{item.title}:</strong> <span>{item.description}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
 
-                <div className="swk-consent-gate" aria-label="Consent workflow illustration">
-                  <div className="swk-consent-gate__step">
-                    <Lock size={14} aria-hidden="true" />
-                    <span>Private Storage</span>
-                  </div>
-                  <span className="swk-consent-gate__arrow" aria-hidden="true" />
-                  <div className="swk-consent-gate__step swk-consent-gate__step--active">
-                    <Fingerprint size={14} aria-hidden="true" />
-                    <span>Your One-Time Consent</span>
-                  </div>
-                  <span className="swk-consent-gate__arrow" aria-hidden="true" />
-                  <div className="swk-consent-gate__step">
-                    <UserCheck size={14} aria-hidden="true" />
-                    <span>Assigned OPD Doctor</span>
-                  </div>
+                <div className="swk-split-banner__actions">
+                  {consentGranted ? (
+                    <button
+                      type="button"
+                      className="swk-split-btn swk-split-btn--revoke"
+                      onClick={() => setConsentGranted(false)}
+                    >
+                      <ShieldOff size={16} aria-hidden="true" />
+                      Revoke access preview
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="swk-split-btn swk-split-btn--approve"
+                      onClick={() => setConsentGranted(true)}
+                    >
+                      <Fingerprint size={16} aria-hidden="true" />
+                      Approve consent preview
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* Security Dashboard Illustration */}
               <div
-                className="swk-security-panel"
+                className="swk-mosaic"
                 aria-label="Interactive illustration of Swasthik patient consent and access control"
               >
-                <div className="swk-security-panel__topbar">
-                  <div className="swk-security-panel__record">
-                    <span className="swk-security-panel__record-badge">
-                      <Lock size={13} aria-hidden="true" />
-                      Private Storage
-                    </span>
-                    <span className="swk-security-panel__record-id">
-                      Patient ID <span className="swk-mono">789874927</span>
-                    </span>
-                  </div>
-                  <span className="swk-security-panel__preview-label">Consent Preview</span>
-                </div>
-
-                <div className="swk-security-card">
-                  <div className="swk-security-card__row">
-                    <div>
-                      <span className="swk-security-label">Encounter Scope • General OPD</span>
-                      <p className="swk-security-value">
-                        Symptom Summary, Allergies &amp; 2 Private Lab Files (no public URLs)
-                      </p>
+                <div className="swk-mosaic__col">
+                  <div className="swk-mosaic-tile swk-mosaic-tile--tall">
+                    <div className="swk-mosaic-tile__top">
+                      <span className="swk-security-panel__record-badge">
+                        <Lock size={13} aria-hidden="true" />
+                        Private Storage
+                      </span>
+                      <span className="swk-mosaic-id">
+                        Patient ID <span className="swk-mono">789874927</span>
+                      </span>
                     </div>
+                    <span className="swk-security-label">Encounter Scope • General OPD</span>
+                    <p className="swk-security-value">
+                      Symptom Summary, Allergies &amp; 2 Private Lab Files (no public URLs)
+                    </p>
                     <span
                       className={`swk-access-pill ${
                         consentGranted ? 'swk-access-pill--granted' : 'swk-access-pill--locked'
@@ -631,109 +564,199 @@ function Landing() {
                       )}
                     </span>
                   </div>
+
+                  <div className="swk-mosaic-tile">
+                    <div className="swk-access-log__head">
+                      <span>
+                        <Activity size={13} aria-hidden="true" />
+                        Recent Access Log
+                      </span>
+                      <span>Updated live</span>
+                    </div>
+                    <ul className="swk-access-log__list">
+                      <li>
+                        <div>
+                          <strong>Dr. A. Sharma (General OPD)</strong>
+                          <span>
+                            {consentGranted ? 'Approved via OTP consent' : 'Access revoked by you'}
+                          </span>
+                        </div>
+                        <span
+                          className={`swk-log-status ${
+                            consentGranted ? 'is-active' : 'is-revoked'
+                          }`}
+                        >
+                          {consentGranted ? 'Active' : 'Revoked'}
+                        </span>
+                      </li>
+                      <li>
+                        <div>
+                          <strong>District Diagnostic Centre</strong>
+                          <span>Lab upload • Time-limited view</span>
+                        </div>
+                        <span className="swk-log-status is-expired">Expired</span>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
 
-                <div className="swk-security-card swk-security-card--consent">
-                  <div className="swk-consent-doctor">
-                    <span className="swk-consent-doctor__avatar" aria-hidden="true">
-                      <UserCheck size={18} />
-                    </span>
-                    <div>
-                      <span className="swk-security-label">Designated Doctor Access</span>
-                      <strong>Dr. A. Sharma • General Medicine OPD</strong>
-                      <span className="swk-consent-timer">
-                        <Clock size={12} aria-hidden="true" />
-                        {consentGranted
-                          ? 'Time-limited access • Active for this visit (24h)'
-                          : 'Awaiting your one-time consent confirmation'}
-                      </span>
+                <div className="swk-mosaic__col swk-mosaic__col--stagger">
+                  <div className="swk-mosaic-tile swk-mosaic-tile--compact">
+                    <span className="swk-security-label">Consent Gate</span>
+                    <div className="swk-gate-pills">
+                      <span>Private Storage</span>
+                      <span className="is-current">One-Time Consent</span>
+                      <span>Assigned Doctor</span>
                     </div>
                   </div>
 
-                  <div className="swk-consent-actions">
-                    {consentGranted ? (
-                      <button
-                        type="button"
-                        className="swk-revoke-btn"
-                        onClick={() => setConsentGranted(false)}
-                      >
-                        <ShieldOff size={14} aria-hidden="true" />
-                        Revoke access
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="swk-approve-btn"
-                        onClick={() => setConsentGranted(true)}
-                      >
-                        <Fingerprint size={14} aria-hidden="true" />
-                        Approve consent
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="swk-access-log">
-                  <div className="swk-access-log__head">
-                    <span>
-                      <Activity size={13} aria-hidden="true" />
-                      Recent Access Log
-                    </span>
-                    <span>Updated live</span>
-                  </div>
-
-                  <ul className="swk-access-log__list">
-                    <li>
+                  <div className="swk-mosaic-tile swk-mosaic-tile--doctor">
+                    <div className="swk-consent-doctor">
+                      <span className="swk-consent-doctor__avatar" aria-hidden="true">
+                        <UserCheck size={18} />
+                      </span>
                       <div>
-                        <strong>Dr. A. Sharma (General OPD)</strong>
-                        <span>
-                          {consentGranted ? 'Approved via OTP consent' : 'Access revoked by you'}
+                        <span className="swk-security-label">Designated Doctor Access</span>
+                        <strong>Dr. A. Sharma • General Medicine OPD</strong>
+                        <span className="swk-consent-timer">
+                          <Clock size={13} aria-hidden="true" />
+                          {consentGranted
+                            ? 'Time-limited access • Active for this visit (24h)'
+                            : 'Awaiting your one-time consent confirmation'}
                         </span>
                       </div>
-                      <span
-                        className={`swk-log-status ${
-                          consentGranted ? 'is-active' : 'is-revoked'
-                        }`}
-                      >
-                        {consentGranted ? 'Active' : 'Revoked'}
-                      </span>
-                    </li>
-                    <li>
-                      <div>
-                        <strong>District Diagnostic Centre</strong>
-                        <span>Lab upload • Time-limited view</span>
-                      </div>
-                      <span className="swk-log-status is-expired">Expired</span>
-                    </li>
-                  </ul>
+                    </div>
+                    <p className="swk-mosaic-caption">
+                      Illustrative consent state. Real record sharing requires server-verified
+                      patient approval.
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div className="swk-principles" role="list" aria-label="Privacy and security principles">
-              {securityPrinciples.map(({ title, description, Icon }) => (
-                <article className="swk-principle-card" role="listitem" key={title}>
-                  <span className="swk-principle-card__icon" aria-hidden="true">
-                    <Icon size={20} strokeWidth={1.85} />
-                  </span>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </article>
-              ))}
             </div>
           </div>
         </section>
 
-        {/* 4. Login Options Section */}
+        {/* 5. Human-Centred Care & About Swasthik (Ref 3 & Ref 6) */}
+        <section
+          ref={aboutRef}
+          className="swk-section swk-section--white swk-about"
+          id="about"
+          aria-labelledby="about-heading"
+        >
+          <div className={`swk-container swk-reveal ${aboutVisible ? 'is-visible' : ''}`}>
+            <div className="swk-about__grid">
+              {/* Reference 3 Human-Centred Portrait Panel */}
+              <div className="swk-care-card">
+                <div className="swk-care-card__head">
+                  <h2 id="about-heading">
+                    Healthcare should begin with{' '}
+                    <span>understanding the patient.</span>
+                  </h2>
+                </div>
+                <div className="swk-care-card__media">
+                  <img
+                    src="/images/feature-doctor-care.jpg"
+                    alt="Illustrative portrait of a physician prepared for outpatient consultation"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="swk-care-card__bar">
+                  <div>
+                    <strong>Prepare before your OPD consultation</strong>
+                    <span>Organise notes and documents in Hindi or English.</span>
+                  </div>
+                  <a className="swk-care-card__cta" href="/login">
+                    Get Started
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Reference 6 Mobile-Friendly Editorial Story Steps */}
+              <div className="swk-about__narrative">
+                <div className="swk-about__blocks">
+                  <article className="swk-about__block">
+                    <h3>The problem we address</h3>
+                    <p>
+                      Across India, patients often wait in crowded clinics and struggle to remember
+                      past medicines, dates, or test results in a few minutes with the doctor. Paper
+                      prescriptions get misplaced, and language barriers make it hard to explain
+                      symptoms clearly.
+                    </p>
+                  </article>
+
+                  <article className="swk-about__block swk-about__block--purpose">
+                    <h3>Purpose and benefits</h3>
+                    <p>
+                      Swasthik gives every citizen an easy way to prepare their health history at
+                      home in Hindi or English using voice, text, or photos. Doctors receive a
+                      clear, accurate summary with patient consent, saving time and supporting
+                      better care.
+                    </p>
+                  </article>
+                </div>
+
+                <ol
+                  className="swk-journey-steps"
+                  aria-label="How scattered papers become a consent-shared patient summary"
+                >
+                  <li className="swk-journey-step">
+                    <span className="swk-journey-step__num">1</span>
+                    <div>
+                      <strong>Before the clinic</strong>
+                      <p>Gather old lab slips and handwritten prescriptions into one place.</p>
+                    </div>
+                  </li>
+                  <li className="swk-journey-step">
+                    <span className="swk-journey-step__num">2</span>
+                    <div>
+                      <strong>Prepared in your language</strong>
+                      <p>
+                        Record symptoms in Hindi or English and keep visits, allergies, and
+                        medicines chronological.
+                      </p>
+                    </div>
+                  </li>
+                  <li className="swk-journey-step">
+                    <span className="swk-journey-step__num">3</span>
+                    <div>
+                      <strong>Shared with your consent</strong>
+                      <p>
+                        Your doctor reviews patient-approved history and key notes ready before the
+                        consultation begins.
+                      </p>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <div className="swk-brand-banner">
+              <div className="swk-brand-banner__mark" aria-hidden="true">
+                <img src="/images/logo.png" alt="" loading="lazy" />
+              </div>
+              <div className="swk-brand-banner__text">
+                <strong>Swasthik India</strong>
+                <p>Accessible, consent-first healthcare for every citizen.</p>
+                <span className="swk-brand-banner__disclaimer">
+                  Designed for Indian hospital OPDs to support clinical conversations. Swasthik
+                  does not diagnose patients or replace doctors.
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Portal Access Section */}
         <section
           ref={loginRef}
-          className="swk-section swk-section--white swk-login"
+          className="swk-section swk-section--ivory swk-login"
           id="login-options"
           aria-labelledby="login-options-heading"
         >
           <div className={`swk-container swk-reveal ${loginVisible ? 'is-visible' : ''}`}>
             <header className="swk-section-header swk-section-header--center">
-              <p className="swk-eyebrow">Portal Access</p>
               <h2 className="swk-heading" id="login-options-heading">
                 A simpler way to access Swasthik.
               </h2>
@@ -752,10 +775,8 @@ function Landing() {
                   >
                     <div className="swk-portal-card__top">
                       <div className="swk-portal-card__header-row">
-                        <span className="swk-portal-card__icon" aria-hidden="true">
-                          <PortalIcon size={22} strokeWidth={1.85} />
-                        </span>
                         <span className="swk-portal-card__eyebrow">{portal.eyebrow}</span>
+                        <PortalIcon size={20} strokeWidth={1.85} aria-hidden="true" />
                       </div>
 
                       <h3>{portal.title}</h3>
@@ -811,154 +832,93 @@ function Landing() {
             <p className="swk-login-footnote">
               <ShieldCheck size={15} aria-hidden="true" />
               <span>
-                Every sign-in verifies account status and hospital role on the server—numeric IDs
+                Every sign-in verifies account status and hospital role on the server. Numeric IDs
                 identify accounts and never grant record access on their own.
               </span>
             </p>
           </div>
         </section>
 
-        {/* 5. About Swasthik Section */}
+        {/* 7. Help & OPD Support Section */}
         <section
-          ref={aboutRef}
-          className="swk-section swk-section--ivory swk-about"
-          id="about"
-          aria-labelledby="about-heading"
+          ref={helpRef}
+          className="swk-section swk-section--white swk-help"
+          id="help"
+          aria-labelledby="help-heading"
         >
-          <div className={`swk-container swk-reveal ${aboutVisible ? 'is-visible' : ''}`}>
-            <div className="swk-about__grid">
-              <div className="swk-about__narrative">
-                <p className="swk-eyebrow">
-                  <HeartHandshake size={14} aria-hidden="true" />
-                  About Swasthik
-                </p>
-                <h2 className="swk-heading" id="about-heading">
-                  Healthcare should begin with understanding the patient.
-                </h2>
+          <div className={`swk-container swk-reveal ${helpVisible ? 'is-visible' : ''}`}>
+            <div className="swk-help__grid">
+              <div className="swk-help__faq-col">
+                <header className="swk-section-header swk-help__header">
+                  <span className="swk-eyebrow">Help and Support</span>
+                  <h2 className="swk-heading" id="help-heading">
+                    Clear answers before your OPD visit.
+                  </h2>
+                  <p className="swk-lead">
+                    Guidance for patients, family caregivers, and hospital OPD coordinators in Hindi
+                    and English.
+                  </p>
+                </header>
 
-                <div className="swk-about__blocks">
-                  <article className="swk-about__block swk-about__block--problem">
-                    <h3>The problem we address</h3>
-                    <p>
-                      Across India, patients often wait in crowded clinics and struggle to remember
-                      past medicines, dates, or test results in a few minutes with the doctor. Paper
-                      prescriptions get misplaced, and language barriers make it hard to explain
-                      symptoms clearly.
-                    </p>
-                  </article>
-
-                  <article className="swk-about__block swk-about__block--purpose">
-                    <h3>Purpose and benefits</h3>
-                    <p>
-                      Swasthik gives every citizen an easy way to prepare their health history at
-                      home in Hindi or English using voice, text, or photos. Doctors receive a
-                      clear, accurate summary with patient consent—saving time and supporting better
-                      care.
-                    </p>
-                  </article>
+                <div className="swk-help__list">
+                  {helpTopics.map((topic) => (
+                    <article className="swk-help__item" key={topic.question}>
+                      <h3>{topic.question}</h3>
+                      <p>{topic.answer}</p>
+                    </article>
+                  ))}
                 </div>
               </div>
 
-              <div
-                className="swk-story-canvas"
-                aria-label="Visual story showing scattered medical papers organised into a consent-shared patient summary"
-              >
-                <div className="swk-story-step">
-                  <div className="swk-story-step__label-row">
-                    <span className="swk-story-tag">Before the clinic</span>
-                    <span className="swk-story-caption">Scattered records</span>
+              <aside className="swk-help__card" aria-label="Helpline and navigation assistance">
+                <div className="swk-help__card-top">
+                  <span className="swk-help__badge">
+                    <PhoneCall size={15} aria-hidden="true" />
+                    Toll-free support
+                  </span>
+                  <h3>National Support Helpline</h3>
+                  <p className="swk-help__number">1800-000-SWK</p>
+                  <p className="swk-help__note">
+                    Available in Hindi and English for patient sign-in guidance, caregiver setup,
+                    and OPD onboarding help.
+                  </p>
+                </div>
+
+                <div className="swk-help__meta">
+                  <div className="swk-help__meta-row">
+                    <Languages size={16} aria-hidden="true" />
+                    <span>Bilingual patient &amp; caregiver guidance (Hindi &amp; English)</span>
                   </div>
-                  <div className="swk-paper-cluster" aria-hidden="true">
-                    <div className="swk-paper-slip swk-paper-slip--back">
-                      <FileSpreadsheet size={14} />
-                      <span>Old Lab Slip</span>
-                    </div>
-                    <div className="swk-paper-slip swk-paper-slip--front">
-                      <FileText size={14} />
-                      <span>Handwritten Rx</span>
-                    </div>
+                  <div className="swk-help__meta-row">
+                    <Signal size={16} aria-hidden="true" />
+                    <span>Lightweight access tuned for low-bandwidth 2G/3G networks</span>
                   </div>
                 </div>
 
-                <div className="swk-story-step swk-story-step--organised">
-                  <div className="swk-story-pills">
-                    <span className="swk-story-pill">
-                      <Languages size={13} aria-hidden="true" />
-                      Your language
-                    </span>
-                    <span className="swk-story-pill">
-                      <ListChecks size={13} aria-hidden="true" />
-                      Your history
-                    </span>
-                  </div>
-
-                  <div className="swk-story-timeline" aria-hidden="true">
-                    <div className="swk-story-timeline__row">
-                      <span className="swk-story-dot" />
-                      <div>
-                        <strong>Prepared at home in Hindi or English</strong>
-                        <span>Voice note, symptom answers &amp; report photos</span>
-                      </div>
-                    </div>
-                    <div className="swk-story-timeline__row">
-                      <span className="swk-story-dot" />
-                      <div>
-                        <strong>Organised chronologically</strong>
-                        <span>Visits, allergies, and current medicines together</span>
-                      </div>
-                    </div>
-                  </div>
+                <div className="swk-help__actions">
+                  <a className="swk-help__primary-btn" href="#how-it-works">
+                    Review How It Works
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </a>
+                  <a className="swk-help__secondary-btn" href="#login-options">
+                    Go to Sign In Options
+                  </a>
                 </div>
-
-                <div className="swk-story-step swk-story-step--doctor">
-                  <div className="swk-story-step__label-row">
-                    <span className="swk-story-pill swk-story-pill--consent">
-                      <CheckCircle2 size={13} aria-hidden="true" />
-                      Your consent
-                    </span>
-                    <span className="swk-story-caption">During consultation</span>
-                  </div>
-
-                  <div className="swk-doctor-summary-card" aria-hidden="true">
-                    <span className="swk-doctor-summary-card__icon">
-                      <Stethoscope size={18} />
-                    </span>
-                    <div>
-                      <strong>Doctor receives a clear summary</strong>
-                      <p>
-                        Patient-approved history and key notes ready before the consultation
-                        begins.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="swk-brand-banner">
-              <div className="swk-brand-banner__mark" aria-hidden="true">
-                <img src="/images/logo.png" alt="" loading="lazy" />
-              </div>
-              <div className="swk-brand-banner__text">
-                <strong>Swasthik India</strong>
-                <p>Accessible, consent-first healthcare for every citizen.</p>
-                <span className="swk-brand-banner__disclaimer">
-                  Designed for Indian hospital OPDs to support clinical conversations—Swasthik does
-                  not diagnose patients or replace doctors.
-                </span>
-              </div>
+              </aside>
             </div>
           </div>
         </section>
       </main>
 
-      {/* 6. Footer Section */}
+      {/* 7. Footer Section */}
       <footer className="swk-footer" aria-label="Site footer">
         <div className="swk-container">
           <div className="swk-footer__grid">
             <div className="swk-footer__brand-col">
               <a className="swk-footer__brand" href="/" aria-label="Swasthik home">
-                <img src="/images/logo.png" alt="" className="swk-footer__logo" loading="lazy" />
+                <span className="swk-footer__logo-frame" aria-hidden="true">
+                  <img src="/images/logo.png" alt="" className="swk-footer__logo" loading="lazy" />
+                </span>
                 <span className="swk-footer__name">Swasthik</span>
               </a>
               <p className="swk-footer__tagline">
@@ -1009,7 +969,7 @@ function Landing() {
                 <div>
                   <span className="swk-footer__helpline-label">National Support Helpline</span>
                   <p className="swk-footer__helpline-number">
-                    1800-000-SWK (Toll-free, Hindi &amp; English)
+                    1800-000-SWK (Toll-free, Hindi &amp;&nbsp;English)
                   </p>
                 </div>
               </div>
