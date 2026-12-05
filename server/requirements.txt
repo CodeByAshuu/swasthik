@@ -1,0 +1,14 @@
+Django>=6.1,<7.0
+djangorestframework>=3.18.0
+djangorestframework-simplejwt>=5.5.0
+argon2-cffi>=25.1.0
+django-cors-headers>=4.9.0
+dj-database-url>=3.1.0
+psycopg>=3.3.0
+python-dotenv>=1.2.0
+google-auth>=2.40.0
+pyotp>=2.10.0
+cryptography>=46.0.0
+requests>=2.32.0
+pytest>=9.0.0
+pytest-django>=4.12.0
