@@ -6,6 +6,14 @@ from .models import Department, Hospital, HospitalAdmin, HospitalApplication
 
 
 class HospitalApplicationCreateSerializer(serializers.ModelSerializer):
+    issuing_authority = serializers.CharField(required=False, allow_blank=True, default="", max_length=160)
+    registration_date = serializers.CharField(required=False, allow_blank=True, default="", max_length=40)
+    pin_code = serializers.CharField(required=False, allow_blank=True, default="", max_length=12)
+    bed_capacity = serializers.CharField(required=False, allow_blank=True, default="", max_length=40)
+    opd_specialties = serializers.CharField(required=False, allow_blank=True, default="", max_length=300)
+    representative_govt_id = serializers.CharField(required=False, allow_blank=True, default="", max_length=80)
+    document_notes = serializers.CharField(required=False, allow_blank=True, default="", max_length=500)
+
     class Meta:
         model = HospitalApplication
         fields = [
@@ -20,6 +28,13 @@ class HospitalApplicationCreateSerializer(serializers.ModelSerializer):
             "official_email",
             "representative_name",
             "representative_designation",
+            "issuing_authority",
+            "registration_date",
+            "pin_code",
+            "bed_capacity",
+            "opd_specialties",
+            "representative_govt_id",
+            "document_notes",
         ]
 
     def validate_official_phone(self, value):
