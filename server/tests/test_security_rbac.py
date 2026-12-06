@@ -526,3 +526,118 @@ def test_suspension_privilege_escalation_expired_invite_password_reset_and_audit
     chain_bad = sa_client.get("/api/audit/verify-chain/")
     assert chain_bad.status_code == 500
     assert chain_bad.data["valid"] is False
+
+
+@pytest.mark.django_db
+def test_hospital_application_metadata_docs_and_approval_sms(super_admin, api_client, monkeypatch, settings):
+    from django.core import mail
+    from common import sms as sms_mod
+
+    dispatched_sms = []
+
+    def _fake_twilio_send(phone, body):
+        dispatched_sms.append({"phone": phone, "body": body})
+        return True
+
+    settings.SMS_PROVIDER = "twilio"
+    settings.EMAIL_HOST = "smtp.example.org"
+    settings.EMAIL_HOST_USER = "noreply@example.org"
+    settings.EMAIL_HOST_PASSWORD = "secret"
+    settings.DEFAULT_FROM_EMAIL = "noreply@example.org"
+    monkeypatch.setattr(sms_mod, "_send_twilio_sms", _fake_twilio_send)
+    monkeypatch.setattr("accounts.services.send_invitation_notice", sms_mod.send_invitation_notice)
+
+    sub = api_client.post(
+        "/api/hospitals/apply/",
+        {
+            "hospital_name": "Civil Hospital Kapurthala",
+            "hospital_type": "DISTRICT_HOSPITAL",
+            "registration_number": "GOV-PB-KAP-2026",
+            "issuing_authority": "Punjab Health Systems Corp",
+            "registration_date": "2025-04-01",
+            "bed_capacity": "200 beds",
+            "opd_specialties": "General Medicine, Pediatrics",
+            "address": "Mall Road Campus",
+            "pin_code": "144601",
+            "state": "Punjab",
+            "district": "Kapurthala",
+            "city": "Kapurthala",
+            "official_phone": "9876543210",
+            "official_email": "civil.kap@punjab.gov.in",
+            "representative_name": "Dr. Meera Gill",
+            "representative_designation": "Medical Superintendent",
+            "representative_govt_id": "EMP-PB-442",
+            "document_notes": "Verified state registration",
+            "registration_document": _pdf_file("reg_cert.pdf"),
+            "supporting_document": _pdf_file("auth_letter.pdf"),
+            "additional_document": _pdf_file("seal_proof.pdf"),
+        },
+        format="multipart",
+    )
+    assert sub.status_code == 201, sub.data
+    app_id = sub.data["application"]["id"]
+
+    sa_client = _auth_client(super_admin)
+    detail = sa_client.get(f"/api/hospitals/applications/{app_id}/")
+    assert detail.status_code == 200
+    assert len(detail.data["documents"]) == 3
+    assert detail.data["hospital_details"]["issuing_authority"] == "Punjab Health Systems Corp"
+    assert detail.data["applicant_details"]["representative_govt_id"] == "EMP-PB-442"
+
+    rev = sa_client.post(f"/api/hospitals/applications/{app_id}/review/", {"action": "APPROVE"}, format="json")
+    assert rev.status_code == 200, rev.data
+    hosp_code = rev.data["hospital"]["hospital_code"]
+    admin_id = rev.data["hospital_admin"]["login_id"]
+    admin_uuid = rev.data["hospital_admin"]["id"]
+    assert rev.data["hospital_admin"]["masked_phone"] == "******3210"
+    assert rev.data["hospital_admin"]["sms_dispatched"] is True
+    assert rev.data["hospital_admin"]["email_dispatched"] is True
+
+    assert len(dispatched_sms) == 1
+    assert dispatched_sms[0]["phone"] == "+919876543210"
+    assert hosp_code in dispatched_sms[0]["body"]
+    assert admin_id in dispatched_sms[0]["body"]
+    assert "/activate?token=" in dispatched_sms[0]["body"]
+    assert len(mail.outbox) == 1
+    assert hosp_code in mail.outbox[0].body
+    assert admin_id in mail.outbox[0].body
+
+    # Resend invite generates fresh activation credentials and dispatches again
+    resend = sa_client.post(f"/api/hospitals/admins/{admin_uuid}/resend-invite/", {}, format="json")
+    assert resend.status_code == 200, resend.data
+    assert resend.data["hospital_admin"]["sms_dispatched"] is True
+    assert len(dispatched_sms) == 2
+    assert len(mail.outbox) == 2
+
+    # Rejection sends rejection reason to registered phone (SMS) and email (SMTP)
+    rej_app = api_client.post(
+        "/api/hospitals/apply/",
+        {
+            "hospital_name": "Invalid Docs Hospital",
+            "hospital_type": "PHC",
+            "registration_number": "GOV-PB-REJ-99",
+            "address": "12 Main St",
+            "state": "Punjab",
+            "district": "Ludhiana",
+            "city": "Ludhiana",
+            "official_phone": "9811122233",
+            "official_email": "reject.hosp@punjab.gov.in",
+            "representative_name": "Dr. Test Rej",
+            "representative_designation": "Director",
+            "registration_document": _pdf_file("bad_doc.pdf"),
+        },
+        format="multipart",
+    )
+    assert rej_app.status_code == 201, rej_app.data
+    rej_id = rej_app.data["application"]["id"]
+    rej_res = sa_client.post(
+        f"/api/hospitals/applications/{rej_id}/review/",
+        {"action": "REJECT", "rejection_reason": "Blurred certificate & missing official seal"},
+        format="json",
+    )
+    assert rej_res.status_code == 200, rej_res.data
+    assert rej_res.data["notification"]["sms_dispatched"] is True
+    assert rej_res.data["notification"]["email_dispatched"] is True
+    assert dispatched_sms[-1]["phone"] == "+919811122233"
+    assert "Blurred certificate & missing official seal" in dispatched_sms[-1]["body"]
+    assert "Blurred certificate & missing official seal" in mail.outbox[-1].body
