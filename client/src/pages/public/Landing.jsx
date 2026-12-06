@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Activity,
   ArrowRight,
@@ -8,7 +9,6 @@ import {
   Clock,
   Fingerprint,
   HeartPulse,
-  Info,
   KeyRound,
   Languages,
   Lock,
@@ -141,7 +141,7 @@ const portalOptions = [
     description:
       'Sign in easily with your Mobile Number & OTP or your Patient ID & OTP to record symptoms or share your summary.',
     cta: 'Continue as Patient',
-    placeholderRoute: '/login?portal=patient',
+    ctaRoute: '/login?portal=patient',
     Icon: UserRound,
     visualTitle: 'Self-registration & sign-in',
     visualItems: [
@@ -156,9 +156,11 @@ const portalOptions = [
     eyebrow: 'For Hospitals & Clinics',
     title: 'Organization Login',
     description:
-      'Provide a dedicated login option for hospitals and healthcare organizations to access their organization portal.',
+      'Dedicated sign-in for verified hospitals and administrators, or apply to register a new hospital on Swasthik.',
     cta: 'Organization Sign In',
-    placeholderRoute: '/login?portal=organization',
+    ctaRoute: '/login?portal=organization',
+    secondaryCta: 'New Hospital? Apply for Verification',
+    secondaryRoute: '/hospital-apply',
     Icon: Building2,
     visualTitle: 'Hospital admin workspace',
     visualItems: [
@@ -214,7 +216,6 @@ function Landing() {
   const [previewLang, setPreviewLang] = useState('en')
   const [voiceLang, setVoiceLang] = useState('hi')
   const [consentGranted, setConsentGranted] = useState(true)
-  const [selectedPlaceholder, setSelectedPlaceholder] = useState(null)
   const [termsNoticeOpen, setTermsNoticeOpen] = useState(false)
 
   useEffect(() => {
@@ -766,7 +767,6 @@ function Landing() {
             <div className="swk-portals">
               {portalOptions.map((portal) => {
                 const PortalIcon = portal.Icon
-                const isNoticeOpen = selectedPlaceholder === portal.id
 
                 return (
                   <article
@@ -802,26 +802,23 @@ function Landing() {
                       <p className="swk-portal-visual__note">{portal.boundaryNote}</p>
                     </div>
 
-                    <div className="swk-portal-card__footer">
-                      <button
-                        type="button"
-                        className={`swk-portal-cta swk-portal-cta--${portal.variant}`}
-                        data-placeholder-route={portal.placeholderRoute}
-                        onClick={() =>
-                          setSelectedPlaceholder((prev) => (prev === portal.id ? null : portal.id))
-                        }
+                    <div className="swk-portal-card__footer flex flex-col gap-2.5">
+                      <Link
+                        className={`swk-portal-cta swk-portal-cta--${portal.variant} no-underline`}
+                        to={portal.ctaRoute}
                       >
                         <span>{portal.cta}</span>
                         <ArrowRight size={17} aria-hidden="true" />
-                      </button>
+                      </Link>
 
-                      {isNoticeOpen ? (
-                        <p className="swk-portal-placeholder" role="status">
-                          <Info size={14} aria-hidden="true" />
-                          <span>
-                            Portal placeholder: sign-in route is not yet connected in this preview.
-                          </span>
-                        </p>
+                      {portal.secondaryRoute ? (
+                        <Link
+                          className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-teal-800 hover:underline py-1"
+                          to={portal.secondaryRoute}
+                        >
+                          <span>{portal.secondaryCta}</span>
+                          <ArrowRight size={14} aria-hidden="true" />
+                        </Link>
                       ) : null}
                     </div>
                   </article>

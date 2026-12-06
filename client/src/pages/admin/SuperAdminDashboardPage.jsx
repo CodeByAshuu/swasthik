@@ -4,6 +4,66 @@ import PortalShell from "../../components/common/PortalShell";
 import PrivateDocumentModal from "../../components/common/PrivateDocumentModal";
 import { api, getApiErrorMessage } from "../../services/api";
 
+function ProvisionedBanner({ info }) {
+  if (!info) return null;
+  const isRejection = info.type === "REJECTED";
+  return (
+    <div
+      className={`p-4 rounded-md border flex flex-col gap-1.5 ${
+        isRejection
+          ? "bg-error-container/40 border-error/30"
+          : "bg-surface-variant border-primary/30"
+      }`}
+    >
+      <p
+        className={`font-headline text-title-md ${
+          isRejection ? "text-on-error-container" : "text-primary"
+        }`}
+      >
+        {isRejection ? "Hospital Application Rejected" : "Hospital & Admin Provisioned"}
+      </p>
+      {isRejection ? (
+        <p className="text-body-md text-on-surface">
+          Application <strong className="font-mono">{info.application_number}</strong> • Reason:{" "}
+          <strong>{info.rejection_reason}</strong>
+        </p>
+      ) : (
+        <p className="font-mono text-body-md">
+          Hospital ID: <strong>{info.hospital_code}</strong> • Admin Login ID:{" "}
+          <strong>{info.admin_login_id}</strong>
+        </p>
+      )}
+      <p className="text-body-md text-on-surface">
+        <strong>SMS ({info.masked_phone || "mobile"}):</strong>{" "}
+        {info.sms_dispatched
+          ? "Delivered via Twilio."
+          : `Not delivered (${info.sms_error || "logged in backend terminal"}).`}
+      </p>
+      {info.official_email && (
+        <p className="text-body-md text-on-surface">
+          <strong>Email ({info.official_email}):</strong>{" "}
+          {info.email_dispatched
+            ? "Delivered via SMTP."
+            : `Not sent (${info.email_error || "SMTP not configured in server/.env"}).`}
+        </p>
+      )}
+      {info.activation_url && (
+        <p className="text-label-md text-on-surface-variant break-all">
+          Dev Activation Link:{" "}
+          <a
+            href={info.activation_url}
+            className="text-primary underline font-mono"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {info.activation_url}
+          </a>
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function SuperAdminDashboardPage() {
   const [activeTab, setActiveTab] = useState("overview");
   const [overview, setOverview] = useState(null);
@@ -70,12 +130,31 @@ export default function SuperAdminDashboardPage() {
       });
       toast.success(data.detail);
       setSelectedApp(data.application);
-      if (data.dev_activation_url) {
+      if (data.hospital?.hospital_code) {
         setLastProvisionedInfo({
-          hospital_code: data.hospital?.hospital_code,
+          type: "APPROVED",
+          hospital_code: data.hospital.hospital_code,
           admin_login_id: data.hospital_admin?.login_id,
+          masked_phone: data.hospital_admin?.masked_phone,
+          official_email: data.hospital_admin?.official_email,
+          sms_dispatched: data.hospital_admin?.sms_dispatched,
+          sms_error: data.hospital_admin?.sms_error,
+          email_dispatched: data.hospital_admin?.email_dispatched,
+          email_error: data.hospital_admin?.email_error,
           activation_url: data.dev_activation_url,
           token: data.dev_invitation_token,
+        });
+      } else if (action === "REJECT" && data.notification) {
+        setLastProvisionedInfo({
+          type: "REJECTED",
+          application_number: data.application?.application_number,
+          rejection_reason: data.application?.rejection_reason || rejectReason,
+          masked_phone: data.notification.masked_phone,
+          official_email: data.notification.official_email,
+          sms_dispatched: data.notification.sms_dispatched,
+          sms_error: data.notification.sms_error,
+          email_dispatched: data.notification.email_dispatched,
+          email_error: data.notification.email_error,
         });
       }
       await loadAll();
@@ -103,6 +182,32 @@ export default function SuperAdminDashboardPage() {
       await loadAll();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Unable to update admin status."));
+    }
+  };
+
+  const handleResendInvite = async (adminId) => {
+    try {
+      const { data } = await api.post(`/hospitals/admins/${adminId}/resend-invite/`);
+      const adm = data.hospital_admin || {};
+      if (adm.sms_dispatched || adm.email_dispatched) {
+        toast.success(`Credentials sent for ${adm.login_id}.`);
+      } else {
+        toast.error(adm.sms_error || adm.email_error || "Logged on server; SMS/SMTP delivery failed.");
+      }
+      setLastProvisionedInfo({
+        hospital_code: adm.hospital_code,
+        admin_login_id: adm.login_id,
+        masked_phone: adm.masked_phone,
+        official_email: adm.official_email,
+        sms_dispatched: adm.sms_dispatched,
+        sms_error: adm.sms_error,
+        email_dispatched: adm.email_dispatched,
+        email_error: adm.email_error,
+        activation_url: data.dev_activation_url,
+        token: data.dev_invitation_token,
+      });
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Unable to resend credentials."));
     }
   };
 
@@ -314,10 +419,57 @@ export default function SuperAdminDashboardPage() {
                       <span>{selectedApp.official_email}</span>
                     </div>
                     <div>
-                      <span className="text-label-md text-on-surface-variant block">Official Phone</span>
+                      <span className="text-label-md text-on-surface-variant block">Official Phone (SMS)</span>
                       <span className="font-mono">{selectedApp.official_phone}</span>
                     </div>
                   </div>
+
+                  {(selectedApp.hospital_details || selectedApp.applicant_details) && (
+                    <div className="p-3.5 rounded-md bg-surface-container-low border border-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-body-md">
+                      {selectedApp.hospital_details?.issuing_authority && (
+                        <div>
+                          <span className="text-label-sm text-on-surface-variant block">Issuing Authority</span>
+                          <span>{selectedApp.hospital_details.issuing_authority}</span>
+                        </div>
+                      )}
+                      {selectedApp.hospital_details?.registration_date && (
+                        <div>
+                          <span className="text-label-sm text-on-surface-variant block">Registration Date</span>
+                          <span className="font-mono">{selectedApp.hospital_details.registration_date}</span>
+                        </div>
+                      )}
+                      {selectedApp.hospital_details?.pin_code && (
+                        <div>
+                          <span className="text-label-sm text-on-surface-variant block">PIN Code</span>
+                          <span className="font-mono">{selectedApp.hospital_details.pin_code}</span>
+                        </div>
+                      )}
+                      {selectedApp.hospital_details?.bed_capacity && (
+                        <div>
+                          <span className="text-label-sm text-on-surface-variant block">OPD / Bed Capacity</span>
+                          <span>{selectedApp.hospital_details.bed_capacity}</span>
+                        </div>
+                      )}
+                      {selectedApp.hospital_details?.opd_specialties && (
+                        <div className="sm:col-span-2">
+                          <span className="text-label-sm text-on-surface-variant block">OPD Specialties</span>
+                          <span>{selectedApp.hospital_details.opd_specialties}</span>
+                        </div>
+                      )}
+                      {selectedApp.applicant_details?.representative_govt_id && (
+                        <div>
+                          <span className="text-label-sm text-on-surface-variant block">Representative Govt ID</span>
+                          <span className="font-mono">{selectedApp.applicant_details.representative_govt_id}</span>
+                        </div>
+                      )}
+                      {selectedApp.hospital_details?.document_notes && (
+                        <div className="sm:col-span-2">
+                          <span className="text-label-sm text-on-surface-variant block">Applicant Document Notes</span>
+                          <span>{selectedApp.hospital_details.document_notes}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Private Encrypted Documents */}
                   <div className="flex flex-col gap-2">
@@ -332,31 +484,15 @@ export default function SuperAdminDashboardPage() {
                         >
                           <span className="material-symbols-outlined text-title-md text-primary">lock</span>
                           <span>{doc.original_filename}</span>
+                          <span className="text-label-sm text-on-surface-variant font-mono">
+                            ({doc.doc_category})
+                          </span>
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  {lastProvisionedInfo && (
-                    <div className="p-4 rounded-md bg-surface-variant border border-primary/30 flex flex-col gap-1">
-                      <p className="font-headline text-title-md text-primary">Hospital &amp; Admin Provisioned</p>
-                      <p className="font-mono text-body-md">
-                        Hospital ID: <strong>{lastProvisionedInfo.hospital_code}</strong> • Admin Login ID:{" "}
-                        <strong>{lastProvisionedInfo.admin_login_id}</strong>
-                      </p>
-                      <p className="text-label-md text-on-surface-variant break-all">
-                        Dev Activation Link:{" "}
-                        <a
-                          href={lastProvisionedInfo.activation_url}
-                          className="text-primary underline font-mono"
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {lastProvisionedInfo.activation_url}
-                        </a>
-                      </p>
-                    </div>
-                  )}
+                  <ProvisionedBanner info={lastProvisionedInfo} />
 
                   {selectedApp.verification_status !== "VERIFIED" && (
                     <div className="flex flex-col gap-3 border-t border-outline-variant pt-3">
@@ -438,6 +574,7 @@ export default function SuperAdminDashboardPage() {
       {/* HOSPITALS & ADMINS */}
       {activeTab === "hospitals" && (
         <div className="flex flex-col gap-3">
+          <ProvisionedBanner info={lastProvisionedInfo} />
           {hospitals.map((h) => (
             <div
               key={h.id}
@@ -494,6 +631,15 @@ export default function SuperAdminDashboardPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="font-label text-label-sm">{adm.status}</span>
+                      {adm.status === "PENDING_ACTIVATION" && (
+                        <button
+                          type="button"
+                          onClick={() => handleResendInvite(adm.id)}
+                          className="px-3 py-1 rounded-full bg-surface-variant text-primary font-label text-label-sm hover:opacity-90 cursor-pointer"
+                        >
+                          Resend Credentials
+                        </button>
+                      )}
                       {adm.status === "ACTIVE" ? (
                         <button
                           type="button"
