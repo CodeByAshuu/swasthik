@@ -20,6 +20,7 @@ from common.id_generator import (
 )
 from common.permissions import IsHospitalAdmin, IsSuperAdmin
 from common.rate_limit import enforce_rate_limit, get_client_ip
+from common.sms import mask_phone, send_hospital_rejection_notice
 from doctors.models import Doctor, DoctorApplication
 from documents.models import SecureDocument
 from documents.views import validate_and_store_uploaded_document
@@ -57,6 +58,8 @@ def _serialize_application(app: HospitalApplication, include_docs: bool = False)
         "reviewed_at": app.reviewed_at.isoformat() if app.reviewed_at else None,
         "reviewed_by": app.reviewed_by.login_id if app.reviewed_by else None,
         "hospital_code": app.hospital.hospital_code if app.hospital else None,
+        "hospital_details": app.hospital_details,
+        "applicant_details": app.applicant_details,
     }
     if include_docs:
         docs = SecureDocument.objects.filter(
@@ -122,11 +125,25 @@ class HospitalApplicationSubmitView(APIView):
 
         reg_doc = request.FILES.get("registration_document")
         supporting_doc = request.FILES.get("supporting_document")
+        additional_doc = request.FILES.get("additional_document")
         if not reg_doc:
             return Response(
                 {"detail": "Official hospital registration/authorization document is required (PDF, JPEG, or PNG)."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        extra_meta = {
+            key: (data.pop(key, "") or "").strip()
+            for key in (
+                "issuing_authority",
+                "registration_date",
+                "pin_code",
+                "bed_capacity",
+                "opd_specialties",
+                "representative_govt_id",
+                "document_notes",
+            )
+        }
 
         with transaction.atomic():
             app = HospitalApplication.objects.create(
@@ -135,11 +152,18 @@ class HospitalApplicationSubmitView(APIView):
                 applicant_details={
                     "representative_name": data["representative_name"],
                     "representative_designation": data["representative_designation"],
+                    "representative_govt_id": extra_meta["representative_govt_id"],
                 },
                 hospital_details={
                     "hospital_name": data["hospital_name"],
                     "hospital_type": data["hospital_type"],
                     "registration_number": reg_no,
+                    "issuing_authority": extra_meta["issuing_authority"],
+                    "registration_date": extra_meta["registration_date"],
+                    "pin_code": extra_meta["pin_code"],
+                    "bed_capacity": extra_meta["bed_capacity"],
+                    "opd_specialties": extra_meta["opd_specialties"],
+                    "document_notes": extra_meta["document_notes"],
                     "state": data["state"],
                     "district": data["district"],
                     "city": data["city"],
@@ -158,6 +182,13 @@ class HospitalApplicationSubmitView(APIView):
                     owner_type=SecureDocument.OwnerType.HOSPITAL_APPLICATION,
                     owner_id=app.id,
                     doc_category=SecureDocument.DocCategory.HOSPITAL_SUPPORTING,
+                )
+            if additional_doc:
+                validate_and_store_uploaded_document(
+                    uploaded_file=additional_doc,
+                    owner_type=SecureDocument.OwnerType.HOSPITAL_APPLICATION,
+                    owner_id=app.id,
+                    doc_category=SecureDocument.DocCategory.OTHER,
                 )
             record_audit_event(
                 action="HOSPITAL_APPLICATION_SUBMITTED",
@@ -341,6 +372,7 @@ class SuperAdminHospitalApplicationReviewView(APIView):
             app.reviewed_by = request.user
             app.reviewed_at = now
             app.save()
+            delivery = send_hospital_rejection_notice(app, reason=rejection_reason, notes=notes)
             record_audit_event(
                 action="HOSPITAL_APPLICATION_REJECTED",
                 target_type="HospitalApplication",
@@ -348,9 +380,20 @@ class SuperAdminHospitalApplicationReviewView(APIView):
                 actor_user=request.user,
                 outcome=AuditLog.Outcome.ALLOW,
                 request=request,
-                metadata={"application_number": app.application_number, "reason": rejection_reason},
+                metadata={
+                    "application_number": app.application_number,
+                    "reason": rejection_reason,
+                    "sms_dispatched": delivery["sms_dispatched"],
+                    "email_dispatched": delivery["email_dispatched"],
+                },
             )
-            return Response({"detail": "Application rejected.", "application": _serialize_application(app, True)})
+            return Response(
+                {
+                    "detail": f"Application rejected. Rejection notice processed for {delivery['masked_phone']}.",
+                    "notification": delivery,
+                    "application": _serialize_application(app, True),
+                }
+            )
 
         if action == "REQUEST_DOCS":
             app.verification_status = HospitalApplication.VerificationStatus.ADDITIONAL_DOCS_REQUESTED
@@ -428,6 +471,7 @@ class SuperAdminHospitalApplicationReviewView(APIView):
                 assigned_by=request.user,
                 status=HospitalAdmin.Status.PENDING_ACTIVATION,
             )
+            admin_user._sms_hospital_code = hospital_code
             _, raw_invite_token = create_invitation_token(
                 user=admin_user,
                 purpose=InvitationToken.Purpose.HOSPITAL_ADMIN_ACTIVATION,
@@ -457,13 +501,21 @@ class SuperAdminHospitalApplicationReviewView(APIView):
             )
 
         resp = {
-            "detail": f"Hospital verified ({hospital_code}) and Hospital Admin invitation created.",
+            "detail": (
+                f"Hospital verified ({hospital_code}) and Hospital Admin provisioned ({admin_login_id})."
+            ),
             "hospital": HospitalSerializer(hospital).data,
             "hospital_admin": {
                 "id": str(ha.id),
                 "login_id": admin_login_id,
+                "hospital_code": hospital_code,
                 "status": ha.status,
                 "official_email": admin_user.email,
+                "masked_phone": mask_phone(norm_phone),
+                "sms_dispatched": bool(getattr(admin_user, "_sms_dispatched", False)),
+                "sms_error": getattr(admin_user, "_sms_error", ""),
+                "email_dispatched": bool(getattr(admin_user, "_email_dispatched", False)),
+                "email_error": getattr(admin_user, "_email_error", ""),
             },
             "application": _serialize_application(app, True),
         }
@@ -578,6 +630,60 @@ class SuperAdminHospitalAdminStatusView(APIView):
                 request=request,
             )
         return Response({"detail": f"Hospital Admin status updated to {ha.status}."})
+
+
+class SuperAdminResendHospitalAdminInviteView(APIView):
+    """Super Admin generates a fresh activation link and resends Hospital ID + Login ID via SMS/Email."""
+
+    permission_classes = [IsSuperAdmin]
+
+    def post(self, request, pk):
+        ha = HospitalAdmin.objects.select_related("user", "hospital").filter(id=pk).first()
+        if not ha:
+            return Response({"detail": "Hospital Admin not found."}, status=status.HTTP_404_NOT_FOUND)
+        if ha.status != HospitalAdmin.Status.PENDING_ACTIVATION:
+            return Response(
+                {"detail": "Credentials can only be re-sent while Hospital Admin is PENDING_ACTIVATION."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        admin_user = ha.user
+        hospital_code = ha.hospital.hospital_code
+        admin_user._sms_hospital_code = hospital_code
+        _, raw_invite_token = create_invitation_token(
+            user=admin_user,
+            purpose=InvitationToken.Purpose.HOSPITAL_ADMIN_ACTIVATION,
+            created_by=request.user,
+        )
+        record_audit_event(
+            action="HOSPITAL_ADMIN_INVITE_RESENT",
+            target_type="HospitalAdmin",
+            target_id=str(ha.id),
+            actor_user=request.user,
+            hospital=ha.hospital,
+            outcome=AuditLog.Outcome.ALLOW,
+            request=request,
+            metadata={"hospital_code": hospital_code, "login_id": admin_user.login_id},
+        )
+        resp = {
+            "detail": f"Activation credentials re-issued for {admin_user.login_id}.",
+            "hospital_admin": {
+                "id": str(ha.id),
+                "login_id": admin_user.login_id,
+                "hospital_code": hospital_code,
+                "status": ha.status,
+                "official_email": admin_user.email,
+                "masked_phone": mask_phone(admin_user.phone or ""),
+                "sms_dispatched": bool(getattr(admin_user, "_sms_dispatched", False)),
+                "sms_error": getattr(admin_user, "_sms_error", ""),
+                "email_dispatched": bool(getattr(admin_user, "_email_dispatched", False)),
+                "email_error": getattr(admin_user, "_email_error", ""),
+            },
+        }
+        if getattr(settings, "SWASTHIK_EXPOSE_DEV_SECRETS", False):
+            resp["dev_invitation_token"] = raw_invite_token
+            resp["dev_activation_url"] = f"{settings.FRONTEND_BASE_URL}/activate?token={raw_invite_token}"
+        return Response(resp, status=status.HTTP_200_OK)
 
 
 class HospitalAdminMyHospitalView(APIView):

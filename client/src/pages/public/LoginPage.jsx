@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { api, getApiErrorMessage } from "../../services/api";
 import { ROLE_DASHBOARD_PATH, useAuthStore } from "../../store/authStore";
@@ -8,10 +8,13 @@ import BrandLogo from "../../components/common/BrandLogo";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user, language, setLanguage, setSession } = useAuthStore();
 
   const [mainTab, setMainTab] = useState("login");
-  const [loginMethod, setLoginMethod] = useState("phone");
+  const [loginMethod, setLoginMethod] = useState(
+    searchParams.get("portal") === "organization" ? "pid" : "phone"
+  );
 
   // Phone & OTP state
   const [phoneStep, setPhoneStep] = useState(1);

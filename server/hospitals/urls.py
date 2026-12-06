@@ -12,6 +12,7 @@ from .views import (
     SuperAdminHospitalListView,
     SuperAdminHospitalStatusView,
     SuperAdminOverviewView,
+    SuperAdminResendHospitalAdminInviteView,
 )
 
 urlpatterns = [
@@ -22,6 +23,7 @@ urlpatterns = [
     path("applications/<uuid:pk>/", SuperAdminHospitalApplicationDetailView.as_view(), name="hospital-application-detail"),
     path("applications/<uuid:pk>/review/", SuperAdminHospitalApplicationReviewView.as_view(), name="hospital-application-review"),
     path("admins/<uuid:pk>/status/", SuperAdminHospitalAdminStatusView.as_view(), name="hospital-admin-status"),
+    path("admins/<uuid:pk>/resend-invite/", SuperAdminResendHospitalAdminInviteView.as_view(), name="hospital-admin-resend-invite"),
     path("my-hospital/", HospitalAdminMyHospitalView.as_view(), name="hospital-admin-my-hospital"),
     path("my-hospital/departments/", HospitalAdminDepartmentListCreateView.as_view(), name="hospital-admin-departments"),
     path("my-hospital/departments/<uuid:dept_id>/", HospitalAdminDepartmentDetailView.as_view(), name="hospital-admin-department-detail"),
