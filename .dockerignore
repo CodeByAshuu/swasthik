@@ -1,0 +1,63 @@
+# Swasthik - Docker build context filter.
+# All images build with the repository root as context
+# (docker build -f infrastructure/docker/<service>.Dockerfile .),
+# so this single file keeps secrets, local state and bulky folders out of every image.
+
+# --- Secrets: never bake into an image (server settings load .env with override=True)
+**/.env
+**/.env.*
+!**/.env.example
+
+# --- VCS, CI and editor metadata
+.git
+.gitignore
+**/.gitignore
+.github
+.vscode
+.idea
+.claude
+.agent
+.agents
+.cursor
+**/.DS_Store
+**/Thumbs.db
+
+# --- Python environments, caches and local databases
+**/.venv
+**/venv
+**/env
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/htmlcov
+**/.coverage
+**/*.sqlite3
+**/*.sqlite3-*
+server/media
+server/staticfiles
+services/ai-processing/private_documents
+
+# --- Node / Vite
+**/node_modules
+client/dist
+client/dist-ssr
+**/.vite
+**/coverage
+**/*.log
+
+# --- Not needed at runtime (tests run in CI, not inside production images)
+**/tests
+docs
+data
+graphs
+infrastructure/terraform
+infrastructure/ansible
+infrastructure/nagios
+*.pdf
+*.docx
+LICENSE
+**/README.md
+Jenkinsfile
+docker-compose*.yml
