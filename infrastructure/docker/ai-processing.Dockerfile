@@ -53,7 +53,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 ARG INSTALL_PADDLE=false
 # tesseract-ocr + eng/hin language data: server-side OCR engine used by main.py (pytesseract).
 # libgomp1 / libgl1 / libglib2.0-0: runtime libraries needed only by PaddlePaddle + OpenCV.
+# apt-get upgrade: apply Debian security fixes released after the base image was built.
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends \
         tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin \
     && if [ "$INSTALL_PADDLE" = "true" ]; then \

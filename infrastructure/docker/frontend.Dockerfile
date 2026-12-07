@@ -37,11 +37,25 @@ ENV VITE_API_BASE_URL=${VITE_API_BASE_URL} \
 RUN npm run build
 
 # ---------------------------------------------------------------- runtime
-FROM nginxinc/nginx-unprivileged:1.28-alpine AS runtime
+# Official NGINX image on the current *stable* line (1.30), slim variant (no extra modules).
+# Chosen over nginxinc/nginx-unprivileged because it is rebuilt sooner after NGINX security
+# releases; the non-root setup below gives the same result. (1.28 had 100+ fixable
+# HIGH/CRITICAL CVEs when it was replaced.)
+FROM nginx:1.30-alpine-slim AS runtime
 
 LABEL org.opencontainers.image.title="swasthik-frontend" \
       org.opencontainers.image.description="Swasthik OPD portal single-page app (static)" \
       org.opencontainers.image.source="https://github.com/CodeByAshuu/swasthik"
+
+# 1. apk upgrade: apply Alpine security fixes released after the base image was built.
+# 2. Run as the built-in non-root "nginx" user (uid 101): drop the "user" directive,
+#    move the pid file to /tmp and let uid 101 own the cache/temp directory.
+RUN apk upgrade --no-cache \
+    && sed -i '/^user /d' /etc/nginx/nginx.conf \
+    && sed -i 's#^pid .*#pid /tmp/nginx.pid;#' /etc/nginx/nginx.conf \
+    && chown -R 101:101 /var/cache/nginx
+
+USER 101
 
 COPY infrastructure/docker/frontend.nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
