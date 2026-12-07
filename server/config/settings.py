@@ -1,6 +1,7 @@
 """Django settings for Swasthik Government Hospital OPD Portal."""
 
 import os
+import sys
 from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
@@ -81,13 +82,24 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
-if DATABASE_URL:
-    DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL, conn_max_age=int(os.getenv("DB_CONN_MAX_AGE", "60"))
-        )
-    }
+DATABASE_URL = (os.getenv("DATABASE_URL", "") or os.getenv("DATABASE_URI", "")).strip()
+RUNNING_PYTEST = "pytest" in sys.modules or bool(os.getenv("PYTEST_CURRENT_TEST"))
+if DATABASE_URL and (not RUNNING_PYTEST or _env_bool("USE_PG_TESTS", False)):
+    _db_cfg = dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=int(os.getenv("DB_CONN_MAX_AGE", "60")),
+        conn_health_checks=True,
+    )
+    _opts = _db_cfg.setdefault("OPTIONS", {})
+    if isinstance(_opts, dict):
+        _opts.pop("channel_binding", None)
+        _host = _db_cfg.get("HOST", "")
+        if _host.endswith(".neon.tech"):
+            _ep = _host.split(".", 1)[0].removesuffix("-pooler")
+            _opts.setdefault("options", f"endpoint={_ep}")
+            if "-pooler." in _host:
+                _db_cfg["DISABLE_SERVER_SIDE_CURSORS"] = True
+    DATABASES = {"default": _db_cfg}
 else:
     DATABASES = {
         "default": {

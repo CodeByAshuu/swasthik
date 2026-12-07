@@ -72,6 +72,13 @@ class OTPRequestView(APIView):
         if purpose in ("PATIENT_LOGIN", "UNIFIED_PHONE_LOGIN"):
             user = User.objects.filter(phone_hash=p_hash).first()
             if not user:
+                if getattr(settings, "DEBUG", False) and not User.objects.exists():
+                    return Response(
+                        {
+                            "detail": "Local database has no accounts yet. Run 'python manage.py bootstrap_superadmin' in server/ first."
+                        },
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
                 return Response(
                     {"detail": "No account found for this mobile number. Please sign up first."},
                     status=status.HTTP_404_NOT_FOUND,
@@ -278,6 +285,13 @@ class PasswordLoginView(APIView):
                 request=request,
                 metadata={"reason": "unknown_identifier"},
             )
+            if getattr(settings, "DEBUG", False) and not User.objects.exists():
+                return Response(
+                    {
+                        "detail": "Local database has no accounts yet. Run 'python manage.py bootstrap_superadmin' in server/ first."
+                    },
+                    status=status.HTTP_401_UNAUTHORIZED,
+                )
             return Response({"detail": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
 
         if user.is_locked():
