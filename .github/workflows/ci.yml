@@ -9,6 +9,7 @@
 #   server  - Django tests against PostgreSQL 17 + missing-migration check
 #   ocr     - FastAPI OCR worker tests
 #   docker  - build the three production images (no push) + non-root check
+#   compose - start the full docker-compose stack and smoke-test every service
 #
 # Security jobs (WARNING ONLY for now - findings show as warnings, never fail the build):
 #   secrets      - gitleaks over the full git history
@@ -213,6 +214,49 @@ jobs:
             echo "### :white_check_mark: Trivy: no fixable HIGH/CRITICAL vulnerabilities in \`swasthik-${{ matrix.service }}\`" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+  compose:
+    name: Compose stack (smoke test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create .env with per-run random values
+        run: |
+          # Nothing secret is stored in the repository: values are generated for this run only.
+          {
+            for name in POSTGRES_PASSWORD OCR_INTERNAL_TOKEN DJANGO_SECRET_KEY; do
+              value=$(openssl rand -hex 32)
+              echo "::add-mask::$value"
+              echo "$name=$value"
+            done
+          } > .env
+
+      - name: Validate compose file
+        run: docker compose config --quiet
+
+      - name: Build and start the stack
+        run: docker compose up -d --build --wait --wait-timeout 300
+
+      - name: Smoke test services
+        run: |
+          set -e
+          echo "API health:";      curl -fsS http://localhost:8000/api/health/; echo
+          echo "Frontend:";        curl -fsS -o /dev/null -w "%{http_code}\n" http://localhost:4173/
+          echo "SPA deep link:";   curl -fsS -o /dev/null -w "%{http_code}\n" http://localhost:4173/patient/dashboard
+          echo "Backend -> OCR:";  docker compose exec -T backend python -c "import urllib.request as u; print(u.urlopen('http://ocr:8001/api/health').read().decode())"
+          echo "Backend database host:"
+          docker compose exec -T backend python -c "import os, django; os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings'); django.setup(); from django.conf import settings; h = settings.DATABASES['default'].get('HOST'); print(h); assert h == 'db', h"
+          echo "Migrations exited cleanly:"; test "$(docker compose ps -a --format '{{.ExitCode}}' migrate)" = "0" && echo yes
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail 100
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
+
   # ------------------------------------------------------------------ security (warning only)
   secrets:
     name: Security - secret scan (gitleaks)
@@ -294,14 +338,15 @@ jobs:
   ci-success:
     name: CI passed
     if: always()
-    needs: [client, server, ocr, docker]
+    needs: [client, server, ocr, docker, compose]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check all quality jobs succeeded
         run: |
-          echo "client=${{ needs.client.result }} server=${{ needs.server.result }} ocr=${{ needs.ocr.result }} docker=${{ needs.docker.result }}"
+          echo "client=${{ needs.client.result }} server=${{ needs.server.result }} ocr=${{ needs.ocr.result }} docker=${{ needs.docker.result }} compose=${{ needs.compose.result }}"
           test "${{ needs.client.result }}" = "success"
           test "${{ needs.server.result }}" = "success"
           test "${{ needs.ocr.result }}" = "success"
           test "${{ needs.docker.result }}" = "success"
+          test "${{ needs.compose.result }}" = "success"
