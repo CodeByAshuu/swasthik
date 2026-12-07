@@ -30,14 +30,30 @@ class Command(BaseCommand):
             action="store_true",
             help="Update existing Super Admin phone/email/name (and password if provided).",
         )
+        parser.add_argument(
+            "--create-new",
+            action="store_true",
+            help="Create an additional Super Admin account (e.g. SUP-000002) even if one already exists.",
+        )
+        parser.add_argument(
+            "--login-id",
+            default="",
+            help="Target specific Super Admin login_id when using --update.",
+        )
 
     def handle(self, *args, **options):
-        existing = User.objects.filter(role=User.Role.SUPER_ADMIN).first()
-        if existing:
+        existing_qs = User.objects.filter(role=User.Role.SUPER_ADMIN)
+        existing = (
+            existing_qs.filter(login_id=options["login_id"]).first()
+            if options["login_id"]
+            else existing_qs.first()
+        )
+        if existing and not options["create_new"]:
             if not options["update"]:
                 self.stdout.write(
                     self.style.WARNING(
-                        f"Super Admin already exists: {existing.login_id} (phone: {existing.phone}). Use --update to modify."
+                        f"Super Admin already exists: {existing.login_id} (phone: {existing.phone}). "
+                        "Use --update to modify or --create-new to add another Super Admin."
                     )
                 )
                 return
@@ -51,6 +67,9 @@ class Command(BaseCommand):
             existing.save()
             self.stdout.write(self.style.SUCCESS(f"Updated Super Admin {existing.login_id} (phone: {existing.phone})"))
             return
+
+        if options["update"] and options["login_id"] and not existing:
+            raise CommandError(f"Super Admin '{options['login_id']}' not found.")
 
         password = options["password"]
         if not password:
