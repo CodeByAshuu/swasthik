@@ -43,8 +43,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     # Defaults only; override at runtime (e.g. GUNICORN_CMD_ARGS="--workers=4").
     GUNICORN_CMD_ARGS="--bind=0.0.0.0:8000 --workers=3 --timeout=60 --access-logfile=- --error-logfile=- --forwarded-allow-ips=*"
 
+# apt-get upgrade: apply Debian security fixes released after the base image was built.
 # libpq5: runtime library for psycopg 3 (PostgreSQL / Amazon RDS).
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends libpq5 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid 10001 swasthik \

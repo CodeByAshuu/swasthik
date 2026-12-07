@@ -1,0 +1,307 @@
+# Swasthik - Continuous Integration
+#
+# Runs on every pull request to main, every push to main, weekly (to catch newly
+# published CVEs in unchanged code) and on demand.
+# CI only: nothing is pushed or deployed. CD will be added after the product is complete.
+#
+# Quality jobs (BLOCKING - "CI passed" fails if any of them fail):
+#   client  - npm ci, ESLint, Vite production build
+#   server  - Django tests against PostgreSQL 17 + missing-migration check
+#   ocr     - FastAPI OCR worker tests
+#   docker  - build the three production images (no push) + non-root check
+#
+# Security jobs (WARNING ONLY for now - findings show as warnings, never fail the build):
+#   secrets      - gitleaks over the full git history
+#   dependencies - pip-audit (server, OCR) + npm audit (client)
+#   docker       - Trivy image scan step inside each image build
+#
+# ci-success - single status check to mark as "required" in branch protection
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 2 * * 1" # Mondays 02:30 UTC (08:00 IST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: "22"
+  PYTHON_VERSION: "3.12"
+  # Security tools pinned to exact versions (official images, no third-party wrapper actions).
+  GITLEAKS_IMAGE: zricethezav/gitleaks:v8.30.1
+  TRIVY_IMAGE: aquasec/trivy:0.77.0
+  PIP_AUDIT_VERSION: "2.10.1"
+
+jobs:
+  # ------------------------------------------------------------------ quality (blocking)
+  client:
+    name: Client (lint + build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: http://localhost:8000/api
+
+  server:
+    name: Server (Django tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: swasthik
+          POSTGRES_DB: swasthik
+          # Throwaway database that lives only for this job on the runner:
+          # passwordless login keeps credentials out of the repository.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U swasthik"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://swasthik@localhost:5432/swasthik
+      # settings.py ignores DATABASE_URL under pytest unless this is set; without it tests silently use SQLite.
+      USE_PG_TESTS: "true"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: server/requirements.txt
+
+      - name: Generate per-run secrets
+        run: |
+          # Random values for this run only - nothing secret is stored in the repository.
+          for name in DJANGO_SECRET_KEY SWASTHIK_OTP_HMAC_SECRET; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Django system check
+        run: python manage.py check
+
+      - name: Check for missing migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Run tests
+        run: python -m pytest -ra
+
+  ocr:
+    name: OCR worker (tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/ai-processing
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: services/ai-processing/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests
+        run: python -m pytest -ra
+
+  docker:
+    name: Docker build (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: backend
+            dockerfile: infrastructure/docker/backend.Dockerfile
+          - service: ocr
+            dockerfile: infrastructure/docker/ai-processing.Dockerfile
+          - service: frontend
+            dockerfile: infrastructure/docker/frontend.Dockerfile
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build image (no push)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: false
+          load: true
+          pull: true
+          tags: swasthik-${{ matrix.service }}:ci
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+      - name: Verify image runs as non-root
+        run: |
+          uid=$(docker run --rm --entrypoint id swasthik-${{ matrix.service }}:ci -u)
+          echo "Container user id: $uid"
+          test "$uid" != "0"
+
+      # Security (warning only): fixable HIGH/CRITICAL OS + library CVEs.
+      - name: Trivy image scan
+        id: trivy
+        continue-on-error: true
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            "$TRIVY_IMAGE" image --no-progress --scanners vuln \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+            swasthik-${{ matrix.service }}:ci
+
+      - name: Report Trivy result
+        if: always()
+        run: |
+          if [ "${{ steps.trivy.outcome }}" = "failure" ]; then
+            echo "::warning title=Trivy (${{ matrix.service }})::Fixable HIGH/CRITICAL vulnerabilities found in swasthik-${{ matrix.service }} - see the 'Trivy image scan' step log."
+            echo "### :warning: Trivy: vulnerabilities found in \`swasthik-${{ matrix.service }}\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### :white_check_mark: Trivy: no fixable HIGH/CRITICAL vulnerabilities in \`swasthik-${{ matrix.service }}\`" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # ------------------------------------------------------------------ security (warning only)
+  secrets:
+    name: Security - secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # full history: secrets removed in later commits are still leaked
+
+      - name: Scan git history with gitleaks
+        id: gitleaks
+        continue-on-error: true
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" --entrypoint sh "$GITLEAKS_IMAGE" -c \
+            'git config --global --add safe.directory /repo && gitleaks git /repo --redact --no-banner --verbose'
+
+      - name: Report gitleaks result
+        if: always()
+        run: |
+          if [ "${{ steps.gitleaks.outcome }}" = "failure" ]; then
+            echo "::warning title=gitleaks::Possible secrets found in git history - see the 'Scan git history with gitleaks' step log (values are redacted)."
+            echo "### :warning: gitleaks: possible secrets found" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### :white_check_mark: gitleaks: no secrets found in git history" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  dependencies:
+    name: Security - dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install pip-audit
+        run: python -m pip install "pip-audit==${PIP_AUDIT_VERSION}"
+
+      - name: pip-audit (server)
+        id: audit_server
+        continue-on-error: true
+        run: pip-audit -r server/requirements.txt --progress-spinner off
+
+      - name: pip-audit (OCR worker)
+        id: audit_ocr
+        continue-on-error: true
+        run: pip-audit -r services/ai-processing/requirements.txt --progress-spinner off
+
+      - name: npm audit (client)
+        id: audit_client
+        continue-on-error: true
+        working-directory: client
+        run: npm audit --audit-level=high
+
+      - name: Report dependency audit results
+        if: always()
+        run: |
+          report() {
+            if [ "$2" = "failure" ]; then
+              echo "::warning title=Dependency audit ($1)::Known vulnerable dependencies found - see the '$3' step log."
+              echo "- :warning: **$1**: vulnerable dependencies found" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- :white_check_mark: **$1**: no known vulnerabilities" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+          echo "### Dependency audit" >> "$GITHUB_STEP_SUMMARY"
+          report "server (pip-audit)" "${{ steps.audit_server.outcome }}" "pip-audit (server)"
+          report "OCR worker (pip-audit)" "${{ steps.audit_ocr.outcome }}" "pip-audit (OCR worker)"
+          report "client (npm audit, high+)" "${{ steps.audit_client.outcome }}" "npm audit (client)"
+
+  # ------------------------------------------------------------------ required check
+  ci-success:
+    name: CI passed
+    if: always()
+    needs: [client, server, ocr, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check all quality jobs succeeded
+        run: |
+          echo "client=${{ needs.client.result }} server=${{ needs.server.result }} ocr=${{ needs.ocr.result }} docker=${{ needs.docker.result }}"
+          test "${{ needs.client.result }}" = "success"
+          test "${{ needs.server.result }}" = "success"
+          test "${{ needs.ocr.result }}" = "success"
+          test "${{ needs.docker.result }}" = "success"
