@@ -95,7 +95,7 @@ if DATABASE_URL and (not RUNNING_PYTEST or _env_bool("USE_PG_TESTS", False)):
         _opts.pop("channel_binding", None)
         _host = _db_cfg.get("HOST", "")
         if _host.endswith(".neon.tech"):
-            _ep = _host.split(".", 1)[0].removesuffix("-pooler")
+            _ep = _host.split(".", 1)[0]
             _opts.setdefault("options", f"endpoint={_ep}")
             if "-pooler." in _host:
                 _db_cfg["DISABLE_SERVER_SIDE_CURSORS"] = True
